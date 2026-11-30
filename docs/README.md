@@ -5,7 +5,7 @@ Jeder Themenblock (gemäss D1) liegt in einer eigenen Datei.
 | Themenblock | Datei | Auftrag |
 |---|---|---|
 | Meetings und Arbeitsprozesse | [Meetings_Arbeitsprozesse.md](./Meetings_Arbeitsprozesse.md) | D3 |
-| Branching-Strategie und Versionierung | _folgt_ | D2 |
+| Branching-Strategie und Versionierung | [Branching_Versionierung.md](./Branching_Versionierung.md) (Versionierung; Branching ausführlich mit team#17) | D2 |
 | Applikation / Technologie | [Applikation.md](./Applikation.md) | P2 |
 
 Planung: [Projektplan.md](./Projektplan.md) (Epics und Issues)
