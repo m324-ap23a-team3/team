@@ -17,7 +17,7 @@ Themenblock gemäss D1/D2. Teil 1 beschreibt, wie wir mit Branches arbeiten ([te
 | Was | Stand heute |
 |---|---|
 | Hauptzweig | `main` ist in `ms1` und `ms2` geschützt und immer auslieferbar |
-| Änderungen | nur über Pull Request mit 1 Approval und grünem Check `test` |
+| Änderungen | nur über Pull Request mit 1 Approval und grünem Check `ci / test` |
 | Branches | kurzlebig, vom aktuellen `main`: `feature/<issue-nr>-<kurzname>`, `docs/…`, `chore/…` |
 | Commits | `m324-ap23a-team3/<repo>#<nr> Kurzbeschreibung` ([Arbeitsprozess](./Meetings_Arbeitsprozesse.md#6-arbeitsprozess-eines-tickets)) |
 | Release- oder Hotfix-Branches | keine |
@@ -68,22 +68,13 @@ Regeln dazu:
 
 ### 2.4 Wie eine Version entsteht
 
-Eine Version ist ein **annotierter Git-Tag** `v<MAJOR>.<MINOR>.<PATCH>` auf einem Commit in `main` des jeweiligen Service-Repos.
+Eine Version ist ein Git-Tag `v<MAJOR>.<MINOR>.<PATCH>` mit GitHub Release auf einem Commit in `main` des jeweiligen Service-Repos. Tag und Release erstellt die Pipeline (Template [`service.yml`](https://github.com/m324-ap23a-team3/infra/blob/main/.github/workflows/service.yml) in `infra`), niemand taggt von Hand.
 
-1. Die Änderung ist über einen Pull Request in `main` gemergt, die Pipeline auf `main` ist grün.
-2. Die Person, die den Release macht, bestimmt die Stufe nach 2.2 aus den Änderungen seit dem letzten Tag:
-   ```bash
-   git switch main && git pull
-   git describe --tags --abbrev=0        # letzte Version, z. B. v1.1.0
-   git log v1.1.0..HEAD --oneline        # was ist seither dazugekommen?
-   ```
-3. Tag setzen und pushen:
-   ```bash
-   git tag -a v1.2.0 -m "ms2 1.2.0: GET /api/tickets"
-   git push origin v1.2.0
-   ```
+1. Wer den Pull Request erstellt, setzt das Label für die Stufe nach 2.2: `major`, `minor` oder keines (dann PATCH). Im Review wird das Label mitgeprüft.
+2. Nach dem Merge laufen auf `main` die Tests. Sind sie grün und hat sich seit dem letzten Release etwas an `src/` oder `Dockerfile` geändert, erstellt die Pipeline die nächste Version, z. B. `v1.2.0` nach `v1.1.3` mit Label `minor`.
+3. Reine Doku-, Test- oder Pipeline-Änderungen ergeben keine Version (2.2). Sie kommen mit dem nächsten Release mit.
 
-Nicht jeder Merge ergibt eine Version. Getaggt wird, wenn ein Stand ausgeliefert werden soll: mindestens vor jeder Abnahme und vor jedem Deployment in P4.
+Jeder Merge mit Code-Änderung ist damit ein eigenes Release. Die Stufe richtet sich nach dem Label dieses einen Pull Requests.
 
 Die Schreibweise ist fest: Git-Tag mit `v` (`v1.2.0`), Image-Tag ohne (`ms2:1.2.0`).
 
@@ -108,26 +99,25 @@ gitGraph
 
 | Regel | Folge für die Versionierung |
 |---|---|
-| `main` ist immer auslieferbar | Jeder Commit auf `main` kann getaggt werden. |
+| `main` ist immer auslieferbar | Jeder Merge mit Code-Änderung wird zur Version. |
 | Tags nur auf `main` | Auf Feature-Branches gibt es keine Versionen. Eine Version enthält nur reviewten Code mit grüner Pipeline. |
 | Keine Release-Branches | Es gibt nur eine aktuelle Version pro Service. Ältere Versionen pflegen wir nicht parallel. |
 | Keine Hotfix-Branches | Ein dringender Fix ist ein normaler kurzer Branch von `main` mit Pull Request und ergibt danach einen PATCH. |
 | Rollback | Zurück geht es, indem die vorherige Version wieder deployt wird, nicht durch Verschieben eines Tags. |
 
-Im Pull Request steht, welche Stufe die Änderung auslöst, sobald sie die Schnittstelle betrifft. So ist beim Taggen klar, was seit der letzten Version dazugekommen ist.
+Die Stufe steht als Label am Pull Request (2.4). Ohne Label wird es ein PATCH.
 
 ### 2.6 Version und Artefakt
 
-**Stand heute:** Die Pipeline publiziert bei jedem Push auf `main` ein Image mit dem Commit-SHA und mit `latest` (`ghcr.io/m324-ap23a-team3/ms2:<sha>`). Auf Git-Tags reagiert sie noch nicht, und es ist noch keine Version getaggt.
+| Auslöser | Ergebnis |
+|---|---|
+| Pull Request | Tests (Pflicht-Check `ci / test`), kein Image |
+| Merge auf `main` mit Änderung an `src/` oder `Dockerfile` | Release `v1.2.0`, Images `ghcr.io/m324-ap23a-team3/ms2:1.2.0` und `:sha-<kurz>`, die Release-Notes nennen das Image |
+| Merge auf `main` ohne Code-Änderung | nur Tests |
 
-**Ziel (P3 Teil B, P4):**
+Nach jedem Release öffnet die Pipeline in `infra` einen Pull Request, der den neuen Image-Tag in `deploy/temp-01/compose.yml` setzt. Der Merge deployt genau diese Version. Für Deployments verwenden wir immer eine feste Version und nie `latest`, weil `latest` bei jedem Build auf ein anderes Image zeigt. Ablauf und Dateien: [infra/docs/temp-01.md](https://github.com/m324-ap23a-team3/infra/blob/main/docs/temp-01.md).
 
-| Auslöser | Image-Tag | Verwendung |
-|---|---|---|
-| Push auf `main` | `sha-<kurz>` | jeder Stand ist eindeutig auffindbar |
-| Git-Tag `v1.2.0` | `1.2.0` | Release, wird deployt |
-
-Für Deployments verwenden wir eine feste Version und nie `latest`, weil `latest` bei jedem Build auf ein anderes Image zeigt. Umgesetzt wird das mit [team#27](https://github.com/m324-ap23a-team3/team/issues/27) (Tag-Schema), [team#28](https://github.com/m324-ap23a-team3/team/issues/28) (Publish-Job) und [team#33](https://github.com/m324-ap23a-team3/team/issues/33) (Release aus dem Git-Tag).
+Die Pipeline lief ab 30.11.2026 zuerst ohne diese Regeln: Beide Services starteten direkt bei `1.0.0` statt bei 0.x, und die Images bis `ms1:v1.0.0` bzw. `ms2:v1.0.2` haben ein `v` im Tag. Diese Versionen bleiben bestehen (2.2: eine Version wird nie verändert), es wird von dort weitergezählt.
 
 ### 2.7 Abhängigkeit zwischen den Services
 
@@ -168,3 +158,4 @@ Und für `ms1`:
 | Datum | Änderung |
 |---|---|
 | 30.11.2026 | Erste Version: Versionierung nach Semantic Versioning (team#18). Branching-Strategie als Kurzfassung des heutigen Stands, ausführlich mit team#17. |
+| 07.12.2026 | Versionen entstehen automatisch in der Pipeline, Stufe per PR-Label `major`/`minor` (2.4–2.6). Pflicht-Check heisst `ci / test` (team#27, team#28, team#33). |
