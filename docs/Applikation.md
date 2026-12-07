@@ -65,7 +65,7 @@ flowchart LR
 | Health-Check | `GET /health` | `GET /health` |
 | OpenAPI | `GET /openapi/v1.json`, Kopie in [`docs/openapi.json`](https://github.com/m324-ap23a-team3/ms1/blob/main/docs/openapi.json) | `GET /openapi/v1.json` (nur Development, OpenAPI-Doku folgt mit [ms2#8](https://github.com/m324-ap23a-team3/ms2/issues/8)) |
 
-Ein gemeinsames Setup, das MS1, MS2 und beide Datenbanken mit einem Befehl startet, folgt mit [ms2#7](https://github.com/m324-ap23a-team3/ms2/issues/7).
+Ein gemeinsames Setup startet MS1, MS2 und beide Datenbanken mit einem Befehl: `docker compose -f docker-compose.lokal.yml up -d --build --wait` im Repo ms2 ([README](https://github.com/m324-ap23a-team3/ms2#lokal-zusammen-mit-ms1)).
 
 ### Schichten innerhalb eines Service
 
@@ -145,10 +145,10 @@ sequenceDiagram
 | MS1 wird erst gefragt, wenn der Rest gültig ist | spart den Aufruf bei ohnehin ungültigen Eingaben |
 | Unbekannter Mitarbeiter | `400`, Meldung «Es gibt keinen Mitarbeiter mit der ID 99.» |
 | MS1 nicht erreichbar | `503`, Ticket wird **nicht** gespeichert (lieber kein Ticket als eines mit ungeprüftem Mitarbeiter) |
-| Basis-URL von MS1 | über Konfiguration, nicht im Code ([ms2#3](https://github.com/m324-ap23a-team3/ms2/issues/3)) |
+| Basis-URL von MS1 | über Konfiguration `Ms1:BasisUrl` (Umgebungsvariable `Ms1__BasisUrl`), nicht im Code. Fehlt sie, antwortet `POST /api/tickets` mit `503` und nennt die fehlende Einstellung |
 | Tests | Unit- und API-Tests ersetzen den Client durch einen Fake. Der echte Aufruf wird im Systemtest in der Pipeline geprüft ([ms2#9](https://github.com/m324-ap23a-team3/ms2/issues/9)). |
 
-**Stand 23.11.2026:** Der Endpunkt `POST /api/tickets` ist im Review ([ms2 PR #11](https://github.com/m324-ap23a-team3/ms2/pull/11)). Der echte HTTP-Client folgt mit [ms2#3](https://github.com/m324-ap23a-team3/ms2/issues/3). Bis dahin antwortet MS2 ausserhalb der Tests mit `503`, damit kein Ticket ohne geprüften Mitarbeiter gespeichert wird.
+Umgesetzt ist der Aufruf in `Ms1MitarbeiterClient` (typisierter `HttpClient` hinter `IMitarbeiterClient`, Timeout 5 Sekunden).
 
 **Hinweis:** Für die Prüfung lädt MS2 die ganze Mitarbeiterliste. Bei der erwarteten Grösse ist das unproblematisch. Ein Endpunkt `GET /api/mitarbeiter/{id}` in MS1 wäre die schlankere Lösung und kann bei Bedarf nachgezogen werden.
 
@@ -261,7 +261,7 @@ curl http://localhost:5181/api/mitarbeiter
 
 ### 5.3 MS2 `POST /api/tickets` (US3)
 
-Stand: im Review ([ms2 PR #11](https://github.com/m324-ap23a-team3/ms2/pull/11)). Review- und Done-Datum mit Validierung folgen mit [ms2#5](https://github.com/m324-ap23a-team3/ms2/issues/5).
+Review- und Done-Datum sind optional und werden als ISO 8601 mit Zeitzone erwartet, z. B. `2026-11-23T10:15:00Z`. Ein Offset wie `+01:00` wird nach UTC umgerechnet; gespeichert und zurückgegeben wird immer UTC.
 
 | Feld | Typ | Pflicht | Regel |
 |---|---|---|---|
@@ -269,8 +269,8 @@ Stand: im Review ([ms2 PR #11](https://github.com/m324-ap23a-team3/ms2/pull/11))
 | `titel` | Text | ja | höchstens 200 Zeichen |
 | `beschreibung` | Text | nein | ohne Längenbegrenzung |
 | `mitarbeiterId` | Zahl | ja | positive ganze Zahl, Mitarbeiter muss in MS1 existieren |
-| `reviewDatum` | Datum/Zeit UTC | nein | folgt mit ms2#5: nur bei Status `Review` oder `Done` |
-| `doneDatum` | Datum/Zeit UTC | nein | folgt mit ms2#5: nur bei Status `Done` |
+| `reviewDatum` | Text (ISO 8601) | nein | nur bei Status `Review` oder `Done` (US3 AK7) |
+| `doneDatum` | Text (ISO 8601) | nein | nur bei Status `Done` (US3 AK7) |
 
 **Request**
 
@@ -291,6 +291,23 @@ curl -X POST http://localhost:5217/api/tickets \
   "reviewDatum": null,
   "doneDatum": null,
   "mitarbeiterId": 1
+}
+```
+
+Mit Daten (`"status":"Done","reviewDatum":"2026-11-23T10:00:00+01:00","doneDatum":"2026-11-23T10:15:00Z"`) enthält die Antwort `"reviewDatum": "2026-11-23T09:00:00Z"` und `"doneDatum": "2026-11-23T10:15:00Z"`.
+
+**`400 Bad Request`**, Datum ohne passenden Status oder ohne Zeitzone (`"status":"Open","doneDatum":"2026-11-23T10:15:00Z","reviewDatum":"2026-11-23T10:15:00"`)
+
+```json
+{
+  "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+  "title": "Die Eingaben sind ungültig.",
+  "status": 400,
+  "detail": "Bitte die markierten Felder korrigieren.",
+  "errors": {
+    "reviewDatum": ["reviewDatum «2026-11-23T10:15:00» hat keine Zeitzone. Erwartet wird ein Zeitpunkt in UTC, z. B. «2026-11-23T10:15:00Z»."],
+    "doneDatum": ["doneDatum darf nur gesetzt werden, wenn der Status Done ist. Der Status ist Open."]
+  }
 }
 ```
 
@@ -406,11 +423,6 @@ Die Check-Constraints sind eine zweite Absicherung. Die eigentliche Validierung 
 | Punkt | Ticket |
 |---|---|
 | Reicht für die «Systemübersicht» (US1 AK7, US3 AK8) der Rückgabewert des POST, oder braucht es einen GET-Endpunkt für Tickets? Klärung mit der Lehrperson. | [team#20](https://github.com/m324-ap23a-team3/team/issues/20) |
-| Echter HTTP-Client MS2 → MS1 | [ms2#3](https://github.com/m324-ap23a-team3/ms2/issues/3) |
-| Review- und Done-Datum mit Validierung (US3 AK4, 5, 7) | [ms2#5](https://github.com/m324-ap23a-team3/ms2/issues/5) |
-| Gemeinsames lokales Setup MS1 + MS2 | [ms2#7](https://github.com/m324-ap23a-team3/ms2/issues/7) |
-| Systemtest MS2 → MS1 in der Pipeline | [ms2#9](https://github.com/m324-ap23a-team3/ms2/issues/9) |
-| Integrationstests mit echter DB | [team#24](https://github.com/m324-ap23a-team3/team/issues/24) |
 | Migrationen und Connection-Strings in Staging/Produktion | P4 ([team#32](https://github.com/m324-ap23a-team3/team/issues/32)) |
 
 ---
@@ -421,3 +433,4 @@ Die Check-Constraints sind eine zweite Absicherung. Die eigentliche Validierung 
 |---|---|
 | 23.11.2026 | Erste Version: testbare Architektur MS1 (ms1#3) |
 | 23.11.2026 | Vollständiger Themenblock: Architektur MS1/MS2, Technologie und Entscheide (Ticket #1), Aufruf MS2 → MS1, Endpunkte mit Beispielen, Datenbanken, offene Punkte (team#19) |
+| 07.12.2026 | MS2 nachgeführt: Review- und Done-Datum mit Validierung (ms2#5), HTTP-Client für MS1 (ms2#3), gemeinsames lokales Setup (ms2#7). Erledigte offene Punkte entfernt. |
