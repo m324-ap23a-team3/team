@@ -255,7 +255,7 @@ flowchart LR
    Beispiel: `m324-ap23a-team3/ms1#4 POST /mitarbeiter mit Validierung`
 3. **Festhängen:** Nach 15 Minuten ohne Fortschritt eine Person im Team direkt oder im Team-Chat um Hilfe fragen. Wartezeit im Zeitlogging als `Warten` mit Grund erfassen.
 4. **Review:** Pull Request erstellen, im PR-Text `Closes m324-ap23a-team3/<repo>#<nr>`, Reviewer anfragen (siehe [Code Review](#35-code-review-asynchron)), Ticket nach «Review» schieben.
-5. **Fertig:** Nach Approval und grüner Pipeline mergen. Das Issue schliesst sich automatisch, das Ticket landet in «Done». Definition of Done kurz prüfen.
+5. **Fertig:** Nach Approval und grüner Pipeline mergen. Das Issue schliesst sich automatisch, das Ticket landet in «Done», und der Branch wird vom Workflow «Branch aufräumen» gelöscht. Definition of Done kurz prüfen.
 6. **Nächstes:** Zuerst offene Reviews anschauen, dann das nächste Ticket aus «Bereit» ziehen.
 
 **Kommunikation:**
@@ -318,3 +318,4 @@ flowchart LR
 | Datum | Änderung | Grund |
 |---|---|---|
 | 16.11.2026 | Erste Version: Meetings, Rollen, Board, Ticket-Prozess, Verbesserungszyklus | Auftrag D3, vor Beginn der Praxis |
+| 07.12.2026 | Gemergte Branches werden in allen vier Repos automatisch gelöscht (Workflow «Branch aufräumen») | team#50: Branches blieben nach dem Merge liegen |
