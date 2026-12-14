@@ -90,10 +90,50 @@ class ReleasePrs(unittest.TestCase):
         self.assertEqual([z["nummer"] for z in zeilen], [2])
 
 
+class Releases(unittest.TestCase):
+    def test_nach_version_sortiert_und_nur_vx_y_z(self):
+        roh = [{"tag_name": "v1.10.0", "published_at": "2026-12-07T09:00:00Z"},
+               {"tag_name": "v1.2.0", "published_at": "2026-12-01T09:00:00Z"},
+               {"tag_name": "test", "published_at": "2026-12-01T09:00:00Z"}]
+        with mock.patch.object(sammeln, "gh_api_zeilen", return_value=roh):
+            self.assertEqual([r["tag"] for r in sammeln.release_zeilen("ms2")], ["v1.2.0", "v1.10.0"])
+
+    def test_commits_pro_release_seit_dem_vorherigen(self):
+        aufrufe = []
+
+        def falsches_gh(pfad, jq):
+            aufrufe.append(pfad)
+            if "/releases" in pfad:
+                return [{"tag_name": "v1.0.0", "published_at": "x"}, {"tag_name": "v1.1.0", "published_at": "y"}]
+            return [{"sha": "a"}]
+
+        with mock.patch.object(sammeln, "gh_api_zeilen", falsches_gh), mock.patch("builtins.print"):
+            zeilen = sammeln.release_commits("2026-11-09", "2026-12-14")
+        self.assertTrue(any("commits?sha=v1.0.0" in p for p in aufrufe))
+        self.assertTrue(any("compare/v1.0.0...v1.1.0" in p for p in aufrufe))
+        self.assertEqual(len(zeilen), 4)  # 2 Repos x 2 Releases x 1 Commit
+
+
+class AppPrs(unittest.TestCase):
+    def test_erster_commit_ohne_merge_commits(self):
+        with mock.patch.object(sammeln, "gh_api_zeilen",
+                               return_value=[{"datum": "2026-12-07T09:00:00Z"}, {"datum": "2026-12-07T08:00:00Z"}]):
+            self.assertEqual(sammeln.erster_commit("ms2", 5), "2026-12-07T08:00:00Z")
+
+    def test_nur_gemergte_im_zeitraum(self):
+        prs = [{"number": 1, "title": "a", "merged_at": "2026-12-07T09:00:00Z", "created_at": "2026-12-07T08:00:00Z"},
+               {"number": 2, "title": "b", "merged_at": None, "created_at": "2026-12-07T08:00:00Z"},
+               {"number": 3, "title": "c", "merged_at": "2026-11-01T09:00:00Z", "created_at": "2026-11-01T08:00:00Z"}]
+        with mock.patch.object(sammeln, "gh_api_zeilen", return_value=prs), \
+                mock.patch.object(sammeln, "erster_commit", return_value=""), mock.patch("builtins.print"):
+            zeilen = sammeln.app_prs("2026-11-09", "2026-12-14")
+        self.assertEqual([z["nummer"] for z in zeilen], [1, 1])  # je einmal aus ms1 und ms2
+
+
 class Kennzahlen(unittest.TestCase):
     def test_fehlende_eingabe_wird_uebersprungen(self):
         with tempfile.TemporaryDirectory() as ordner, mock.patch("builtins.print"):
-            sammeln.rechne_kennzahlen(Path(ordner), dt.datetime.now(dt.timezone.utc))
+            sammeln.rechne_kennzahlen(Path(ordner), dt.datetime.now(dt.timezone.utc), dt.date(2026, 11, 9))
             self.assertEqual(list(Path(ordner).iterdir()), [])
 
 

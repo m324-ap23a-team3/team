@@ -37,6 +37,9 @@ Eine CSV pro Quelle in [`docs/kennzahlen/daten/`](../../docs/kennzahlen/daten/),
 | `workflow_laeufe.csv` | GitHub Actions in `ms1`, `ms2`, `infra` | ein Lauf pro Zeile: `repo, workflow, workflow_datei, lauf_id, lauf_nummer, versuch, ausloeser, branch, commit, status, ergebnis, erstellt, gestartet, aktualisiert, dauer_s, url` | #55, #56 |
 | `release_prs.csv` | gemergte PRs in `infra`, die den Image-Tag von `ms1` oder `ms2` setzen | `nummer, app, version, erstellt, gemergt, merge_commit, titel, url` | #55, #56 |
 | `incidents.csv` | Issues mit Label `incident` in `team`, `ms1`, `ms2`, `infra` | `repo, nummer, titel, status, erstellt, geschlossen, url` | #56 |
+| `releases.csv` | Releases von `ms1` und `ms2`, unabhängig vom Zeitraum | `repo, tag, version, veroeffentlicht, url` | #55 |
+| `release_commits.csv` | Commits zwischen zwei Release-Tags | `repo, tag, commit`: welcher Commit mit welchem Release neu ausgeliefert wurde | #55 |
+| `app_prs.csv` | in `main` gemergte PRs von `ms1` und `ms2` | `repo, nummer, titel, erster_commit, erstellt, gemergt, merge_commit, url` | #55 |
 | `zeitlogging.csv` | tymeprint, aggregiert | wird nicht von diesem Skript, sondern vom Export aus [team#57](https://github.com/m324-ap23a-team3/team/issues/57) geschrieben | #58 |
 
 `dauer_s` ist die Zeit von `gestartet` bis `aktualisiert` und nur bei abgeschlossenen Läufen gesetzt. `ergebnis` ist leer, solange ein Lauf noch läuft.
@@ -47,10 +50,13 @@ Nach den Quellen rechnet das Skript die Kennzahlen aus den CSV-Dateien im Zielor
 
 | Datei | Eingaben | Inhalt | Beschreibung |
 |---|---|---|---|
+| `deployment_frequenz.csv` | `workflow_laeufe`, `release_prs` | pro Kalenderwoche: Deployments in Produktion, davon Releases, Tage mit Deployment, andere Umgebungen | [DORA_Tempo.md](../../docs/kennzahlen/DORA_Tempo.md) |
+| `lead_time.csv` | zusätzlich `releases`, `release_commits`, `app_prs` | pro PR: Release, Release-PR, Deploy-Lauf, Lead Time und Etappen in Stunden | [DORA_Tempo.md](../../docs/kennzahlen/DORA_Tempo.md) |
+| `tempo.csv` | wie `lead_time` | Deployment Frequency und Lead Time: Mittel, Median, Min, Max | [DORA_Tempo.md](../../docs/kennzahlen/DORA_Tempo.md) |
 | `change_failure.csv` | `workflow_laeufe`, `release_prs` | ein Deployment pro Zeile, mit `fehlgeschlagen`, `grund`, `fall`, `wiederhergestellt`, `time_to_restore_min` | [DORA_Stabilitaet.md](../../docs/kennzahlen/DORA_Stabilitaet.md) |
 | `stabilitaet.csv` | zusätzlich `incidents` | pro Umgebung und für Incidents: Change Failure Rate, Time to Restore (Median, Min, Max), offene Fälle | [DORA_Stabilitaet.md](../../docs/kennzahlen/DORA_Stabilitaet.md) |
 
-Die Rechnung steht in `dora_stabilitaet.py`. Eine neue Kennzahl kommt in `KENNZAHLEN` in `sammeln.py`: Funktion `(daten, stand)`, Spalten und die Namen der Quellen, die sie braucht.
+Die Rechnung steht in `dora_tempo.py` und `dora_stabilitaet.py`. Eine neue Kennzahl kommt in `KENNZAHLEN` in `sammeln.py`: Funktion `(daten, stand, von)`, Spalten und die Namen der Quellen, die sie braucht.
 
 ### Weitere Quellen
 

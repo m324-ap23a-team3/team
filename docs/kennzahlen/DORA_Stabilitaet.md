@@ -1,12 +1,12 @@
 # DORA-Kennzahlen: Change Failure Rate und Time to Restore
 
-Zwei der vier [DORA-Kennzahlen](https://dora.dev/guides/dora-metrics-four-keys/) für Z1 ([team#56](https://github.com/m324-ap23a-team3/team/issues/56)). Sie messen die **Stabilität** unserer Auslieferung: wie oft ein Deployment schiefgeht und wie schnell wir uns davon erholen. Die beiden anderen (Deployment Frequency, Lead Time for Changes) messen das Tempo und folgen mit [team#55](https://github.com/m324-ap23a-team3/team/issues/55).
+Zwei der vier [DORA-Kennzahlen](https://dora.dev/guides/dora-metrics-four-keys/) für Z1 ([team#56](https://github.com/m324-ap23a-team3/team/issues/56)). Sie messen die **Stabilität** unserer Auslieferung: wie oft ein Deployment schiefgeht und wie schnell wir uns davon erholen. Die beiden anderen (Deployment Frequency, Lead Time for Changes) messen das Tempo: [DORA_Tempo.md](./DORA_Tempo.md).
 
 Alle Werte stammen aus dem [Sammelskript](../../tools/kennzahlen/) und den CSV-Dateien in [`daten/`](./daten/). Neu rechnen: `python tools/kennzahlen/sammeln.py`.
 
 ## Was als Produktion zählt
 
-**temp-01 ist Produktion, aws-01 wird getrennt ausgewiesen.** temp-01 ist das System, das dauernd unter <https://m324.opten.beer> erreichbar ist ([CD.md, Kap. 3](../CD.md#3-deployment-varianten)). aws-01 hängt am AWS Learner Lab und ist nur erreichbar, solange das Lab läuft. Dieselbe Festlegung gilt für team#55; ändert das Team sie, genügt es, `PRODUKTION` in `tools/kennzahlen/dora_stabilitaet.py` anzupassen.
+**temp-01 ist Produktion, aws-01 wird getrennt ausgewiesen.** temp-01 ist das System, das dauernd unter <https://m324.opten.beer> erreichbar ist ([CD.md, Kap. 3](../CD.md#3-deployment-varianten)). aws-01 hängt am AWS Learner Lab und ist nur erreichbar, solange das Lab läuft. Dieselbe Festlegung gilt für [Deployment Frequency und Lead Time](./DORA_Tempo.md); ändert das Team sie, genügt es, `PRODUKTION` in `tools/kennzahlen/dora_stabilitaet.py` anzupassen.
 
 Ein **Deployment** ist ein abgeschlossener Lauf der Workflows «Deploy temp-01» oder «Deploy aws-01» in `infra`. Jeder Merge auf `main`, der `deploy/<umgebung>/` ändert, startet einen solchen Lauf: Releases, Rollbacks und Änderungen an der Konfiguration.
 
