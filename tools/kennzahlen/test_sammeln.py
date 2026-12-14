@@ -154,6 +154,34 @@ class Kennzahlen(unittest.TestCase):
             self.assertEqual(list(Path(ordner).iterdir()), [])
 
 
+class BoardTickets(unittest.TestCase):
+    KARTE = {
+        "status": {"name": "Done"}, "schaetzung": {"number": 60.0}, "phase": {"name": "P2"},
+        "content": {"number": 5, "title": "US3 Validierung", "state": "CLOSED", "closedAt": "2026-12-07T08:56:24Z",
+                    "repository": {"name": "ms2"}, "labels": {"nodes": [{"name": "ms2"}]},
+                    "parent": {"number": 8, "title": "E3 MS2 Tickets (US3)", "repository": {"name": "team"}}},
+    }
+
+    def test_karte_wird_zur_zeile_mit_ticket_schaetzung_und_epic(self):
+        """Happy Path: Das Ticket heisst wie im Zeitlogging (repo#nummer), die Schätzung ist eine ganze Zahl."""
+        zeile = sammeln.board_ticket_zeile(self.KARTE)
+        self.assertEqual(list(zeile), sammeln.SPALTEN_BOARD_TICKETS)
+        self.assertEqual((zeile["ticket"], zeile["schaetzung_min"], zeile["parent"], zeile["parent_titel"]),
+                         ("ms2#5", 60, "team#8", "E3 MS2 Tickets (US3)"))
+
+    def test_karte_ohne_schaetzung_und_ohne_epic(self):
+        """Sad Path: Fehlen Schätzung, Phase und Epic, bleiben die Felder leer statt 0."""
+        karte = {"status": None, "schaetzung": None, "phase": None,
+                 "content": {"number": 1, "title": "Kickoff", "state": "OPEN", "closedAt": None,
+                             "repository": {"name": "team"}, "labels": {"nodes": []}, "parent": None}}
+        zeile = sammeln.board_ticket_zeile(karte)
+        self.assertEqual((zeile["schaetzung_min"], zeile["phase"], zeile["parent"], zeile["geschlossen"]), ("", "", "", ""))
+
+    def test_karte_ohne_issue_faellt_weg(self):
+        """Sad Path: Entwürfe und Pull Requests auf dem Board sind keine Tickets."""
+        self.assertIsNone(sammeln.board_ticket_zeile({"content": {}}))
+
+
 class Argumente(unittest.TestCase):
     def test_standard_ist_ganzes_projekt_und_alle_quellen(self):
         args = sammeln.argumente([])

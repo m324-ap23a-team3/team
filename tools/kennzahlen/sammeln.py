@@ -21,6 +21,7 @@ from pathlib import Path
 
 import dora_stabilitaet
 import dora_tempo
+import zeit_kennzahlen
 
 REPO = Path(__file__).resolve().parents[2]
 ZIEL = REPO / "docs" / "kennzahlen" / "daten"
@@ -286,6 +287,74 @@ def app_prs(von, bis):
     return sorted(zeilen, key=lambda z: (z["gemergt"], z["repo"], z["nummer"]))
 
 
+SPALTEN_BOARD_TICKETS = [
+    "ticket", "repo", "nummer", "titel", "zustand", "geschlossen", "board_status", "schaetzung_min",
+    "phase", "labels", "parent", "parent_titel",
+]
+
+# Nummer des GitHub Projects mit unserem Board und den Feldern «Schätzung (min)» und «Phase»
+BOARD_PROJEKT = 3
+
+BOARD_ABFRAGE = """
+query($endCursor: String) {
+  organization(login: "%s") {
+    projectV2(number: %d) {
+      items(first: 100, after: $endCursor) {
+        pageInfo { hasNextPage endCursor }
+        nodes {
+          status: fieldValueByName(name: "Status") { ... on ProjectV2ItemFieldSingleSelectValue { name } }
+          schaetzung: fieldValueByName(name: "Schätzung (min)") { ... on ProjectV2ItemFieldNumberValue { number } }
+          phase: fieldValueByName(name: "Phase") { ... on ProjectV2ItemFieldSingleSelectValue { name } }
+          content {
+            ... on Issue {
+              number title state closedAt
+              repository { name }
+              labels(first: 20) { nodes { name } }
+              parent { number title repository { name } }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+""" % (ORG, BOARD_PROJEKT)
+
+
+def board_ticket_zeile(karte):
+    """Eine Karte des Boards -> eine CSV-Zeile. Karten ohne Issue (Entwürfe, PRs) ergeben None."""
+    issue = karte.get("content") or {}
+    if not issue.get("number"):
+        return None
+    repo = issue["repository"]["name"]
+    parent = issue.get("parent") or {}
+    schaetzung = (karte.get("schaetzung") or {}).get("number")
+    return {
+        "ticket": f"{repo}#{issue['number']}",
+        "repo": repo,
+        "nummer": issue["number"],
+        "titel": issue.get("title") or "",
+        "zustand": issue.get("state") or "",
+        "geschlossen": issue.get("closedAt") or "",
+        "board_status": (karte.get("status") or {}).get("name") or "",
+        "schaetzung_min": "" if schaetzung is None else int(schaetzung),
+        "phase": (karte.get("phase") or {}).get("name") or "",
+        "labels": ";".join(sorted(l["name"] for l in (issue.get("labels") or {}).get("nodes", []))),
+        "parent": f"{parent['repository']['name']}#{parent['number']}" if parent else "",
+        "parent_titel": parent.get("title") or "",
+    }
+
+
+def board_tickets(von, bis):
+    """Alle Issues auf dem Board mit Schätzung, Phase und Epic. Momentaufnahme: von und bis wirken nicht."""
+    ausgabe = gh("api", "graphql", "--paginate", "-f", f"query={BOARD_ABFRAGE}",
+                 "--jq", ".data.organization.projectV2.items.nodes[]")
+    karten = [json.loads(zeile) for zeile in ausgabe.splitlines() if zeile.strip()]
+    zeilen = [z for z in map(board_ticket_zeile, karten) if z]
+    print(f"  {len(zeilen)} Tickets, davon {sum(1 for z in zeilen if z['schaetzung_min'] != '')} mit Schätzung")
+    return sorted(zeilen, key=lambda z: (z["repo"], z["nummer"]))
+
+
 QUELLEN = {
     "workflow_laeufe": (workflow_laeufe, SPALTEN_WORKFLOW_LAEUFE),
     "release_prs": (release_prs, SPALTEN_RELEASE_PRS),
@@ -293,6 +362,7 @@ QUELLEN = {
     "releases": (releases, SPALTEN_RELEASES),
     "release_commits": (release_commits, SPALTEN_RELEASE_COMMITS),
     "app_prs": (app_prs, SPALTEN_APP_PRS),
+    "board_tickets": (board_tickets, SPALTEN_BOARD_TICKETS),
 }
 
 # --- Kennzahlen ---------------------------------------------------------------------------------
@@ -311,6 +381,11 @@ KENNZAHLEN = {
                        ("workflow_laeufe", "release_prs")),
     "stabilitaet": (dora_stabilitaet.stabilitaet, dora_stabilitaet.SPALTEN_STABILITAET,
                     ("workflow_laeufe", "release_prs", "incidents")),
+    # zeitlogging.csv schreibt nicht dieses Skript, sondern tools/kennzahlen/zeitlogging (team#57)
+    "schaetzung_ist": (zeit_kennzahlen.schaetzung_ist, zeit_kennzahlen.SPALTEN_SCHAETZUNG_IST,
+                       ("board_tickets", "zeitlogging")),
+    "zeitanteile": (zeit_kennzahlen.zeitanteile, zeit_kennzahlen.SPALTEN_ZEITANTEILE, ("zeitlogging",)),
+    "zeit": (zeit_kennzahlen.zeit, zeit_kennzahlen.SPALTEN_ZEIT, ("board_tickets", "zeitlogging")),
 }
 
 

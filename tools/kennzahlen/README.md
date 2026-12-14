@@ -41,6 +41,7 @@ Eine CSV pro Quelle in [`docs/kennzahlen/daten/`](../../docs/kennzahlen/daten/),
 | `release_commits.csv` | Commits zwischen zwei Release-Tags | `repo, tag, commit`: welcher Commit mit welchem Release neu ausgeliefert wurde | #55 |
 | `app_prs.csv` | in `main` gemergte PRs von `ms1` und `ms2` | `repo, nummer, titel, erster_commit, erstellt, gemergt, merge_commit, url` | #55 |
 | `zeitlogging.csv` | tymeprint, aggregiert | wird nicht von diesem Skript, sondern vom Export aus [team#57](https://github.com/m324-ap23a-team3/team/issues/57) geschrieben | #58 |
+| `board_tickets.csv` | GitHub Project #3 (Board) | ein Ticket pro Zeile: `ticket, repo, nummer, titel, zustand, geschlossen, board_status, schaetzung_min, phase, labels, parent, parent_titel`. Momentaufnahme, `--von` und `--bis` wirken nicht. Braucht den Scope `read:project` (`gh auth refresh -s read:project`) | #58 |
 
 `dauer_s` ist die Zeit von `gestartet` bis `aktualisiert` und nur bei abgeschlossenen Läufen gesetzt. `ergebnis` ist leer, solange ein Lauf noch läuft.
 
@@ -53,6 +54,9 @@ Nach den Quellen rechnet das Skript die Kennzahlen aus den CSV-Dateien im Zielor
 | `deployment_frequenz.csv` | `workflow_laeufe`, `release_prs` | pro Kalenderwoche: Deployments in Produktion, davon Releases, Tage mit Deployment, andere Umgebungen | [DORA_Tempo.md](../../docs/kennzahlen/DORA_Tempo.md) |
 | `lead_time.csv` | zusätzlich `releases`, `release_commits`, `app_prs` | pro PR: Release, Release-PR, Deploy-Lauf, Lead Time und Etappen in Stunden | [DORA_Tempo.md](../../docs/kennzahlen/DORA_Tempo.md) |
 | `tempo.csv` | wie `lead_time` | Deployment Frequency und Lead Time: Mittel, Median, Min, Max | [DORA_Tempo.md](../../docs/kennzahlen/DORA_Tempo.md) |
+| `schaetzung_ist.csv` | `board_tickets`, `zeitlogging` | pro geschlossenem Ticket: Schätzung, geloggte Zeit, Abweichung in Minuten und Prozent, Ausreisser | [Zeit.md](../../docs/kennzahlen/Zeit.md) |
+| `zeitanteile.csv` | `zeitlogging` | Minuten und Anteil pro Art, gesamt und pro Modultag | [Zeit.md](../../docs/kennzahlen/Zeit.md) |
+| `zeit.csv` | `board_tickets`, `zeitlogging` | Zusammenfassung: Median der Abweichung gesamt und pro Epic, Zeitanteile, Meeting-Anteil gegen 17 %, Warten nach Grund | [Zeit.md](../../docs/kennzahlen/Zeit.md) |
 | `change_failure.csv` | `workflow_laeufe`, `release_prs` | ein Deployment pro Zeile, mit `fehlgeschlagen`, `grund`, `fall`, `wiederhergestellt`, `time_to_restore_min` | [DORA_Stabilitaet.md](../../docs/kennzahlen/DORA_Stabilitaet.md) |
 | `stabilitaet.csv` | zusätzlich `incidents` | pro Umgebung und für Incidents: Change Failure Rate, Time to Restore (Median, Min, Max), offene Fälle | [DORA_Stabilitaet.md](../../docs/kennzahlen/DORA_Stabilitaet.md) |
 

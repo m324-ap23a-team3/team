@@ -17,7 +17,7 @@ Voraussetzung: Python ab 3.9, keine zusätzlichen Pakete. Zeitraum: `--von` und 
 | Ausgabe | Inhalt | Im Repo? |
 |---|---|---|
 | `tools/kennzahlen/lokal/zeitlogging-<vorname>.csv` | eine Zeile pro Eintrag: `datum, wer, ticket, art, minuten, beschreibung, projekt, task` | **nein**, der Ordner steht in `.gitignore` |
-| `docs/kennzahlen/daten/zeitlogging.csv` | Summe pro Tag, Ticket, Art und Projekt: `datum, ticket, art, projekt, minuten, eintraege` | ja, ohne Namen und ohne Beschreibungen |
+| `docs/kennzahlen/daten/zeitlogging.csv` | Summe pro Tag, Ticket, Art und Projekt: `datum, ticket, art, projekt, minuten, eintraege, grund` | ja, ohne Namen und ohne Beschreibungen. Nur bei Art `Warten` steht der Grund dabei (Text nach «auf», für [team#58](https://github.com/m324-ap23a-team3/team/issues/58)) |
 
 Die aggregierte Datei ist die Schnittstelle zum Sammelskript ([team#54](https://github.com/m324-ap23a-team3/team/issues/54)): Es liest diese CSV, egal in welcher Sprache es geschrieben ist.
 
@@ -84,4 +84,4 @@ Damit die Auswertung stimmt, beim Loggen in tymeprint:
 python -m unittest discover -s tools/kennzahlen/zeitlogging
 ```
 
-Neun Tests für die Regeln oben, ohne Netzwerk und ohne Login.
+Zehn Tests für die Regeln oben, ohne Netzwerk und ohne Login.
