@@ -70,6 +70,33 @@ class WorkflowLaeufe(unittest.TestCase):
         self.assertEqual([z["repo"] for z in zeilen], ["ms2", "ms1", "infra"])
 
 
+class ReleasePrs(unittest.TestCase):
+    def test_titel_mit_und_ohne_v(self):
+        for titel, erwartet in [("ms2 1.2.0 auf temp-01 und aws-01", ("ms2", "1.2.0")),
+                                ("ms1 v1.0.0 auf temp-01", ("ms1", "1.0.0"))]:
+            zeile = sammeln.release_pr_zeile({"number": 1, "title": titel, "merged_at": "2026-12-07T09:00:00Z"})
+            self.assertEqual((zeile["app"], zeile["version"]), erwartet)
+
+    def test_andere_und_nicht_gemergte_prs_fallen_weg(self):
+        self.assertIsNone(sammeln.release_pr_zeile(
+            {"number": 1, "title": "infra#8 Rollback-Runbook", "merged_at": "2026-12-07T09:00:00Z"}))
+        self.assertIsNone(sammeln.release_pr_zeile({"number": 2, "title": "ms2 1.2.0 auf temp-01", "merged_at": None}))
+
+    def test_nur_im_zeitraum(self):
+        prs = [{"number": 1, "title": "ms2 1.2.0 auf temp-01", "merged_at": "2026-11-30T10:00:00Z"},
+               {"number": 2, "title": "ms2 1.3.0 auf temp-01", "merged_at": "2026-12-07T10:00:00Z"}]
+        with mock.patch.object(sammeln, "gh_api_zeilen", return_value=prs), mock.patch("builtins.print"):
+            zeilen = sammeln.release_prs("2026-12-01", "2026-12-14")
+        self.assertEqual([z["nummer"] for z in zeilen], [2])
+
+
+class Kennzahlen(unittest.TestCase):
+    def test_fehlende_eingabe_wird_uebersprungen(self):
+        with tempfile.TemporaryDirectory() as ordner, mock.patch("builtins.print"):
+            sammeln.rechne_kennzahlen(Path(ordner), dt.datetime.now(dt.timezone.utc))
+            self.assertEqual(list(Path(ordner).iterdir()), [])
+
+
 class Argumente(unittest.TestCase):
     def test_standard_ist_ganzes_projekt_und_alle_quellen(self):
         args = sammeln.argumente([])

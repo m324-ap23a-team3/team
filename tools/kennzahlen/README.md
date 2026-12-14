@@ -35,9 +35,22 @@ Eine CSV pro Quelle in [`docs/kennzahlen/daten/`](../../docs/kennzahlen/daten/),
 | Datei | Quelle | Inhalt | Für |
 |---|---|---|---|
 | `workflow_laeufe.csv` | GitHub Actions in `ms1`, `ms2`, `infra` | ein Lauf pro Zeile: `repo, workflow, workflow_datei, lauf_id, lauf_nummer, versuch, ausloeser, branch, commit, status, ergebnis, erstellt, gestartet, aktualisiert, dauer_s, url` | #55, #56 |
+| `release_prs.csv` | gemergte PRs in `infra`, die den Image-Tag von `ms1` oder `ms2` setzen | `nummer, app, version, erstellt, gemergt, merge_commit, titel, url` | #55, #56 |
+| `incidents.csv` | Issues mit Label `incident` in `team`, `ms1`, `ms2`, `infra` | `repo, nummer, titel, status, erstellt, geschlossen, url` | #56 |
 | `zeitlogging.csv` | tymeprint, aggregiert | wird nicht von diesem Skript, sondern vom Export aus [team#57](https://github.com/m324-ap23a-team3/team/issues/57) geschrieben | #58 |
 
 `dauer_s` ist die Zeit von `gestartet` bis `aktualisiert` und nur bei abgeschlossenen Läufen gesetzt. `ergebnis` ist leer, solange ein Lauf noch läuft.
+
+### Kennzahlen
+
+Nach den Quellen rechnet das Skript die Kennzahlen aus den CSV-Dateien im Zielordner und schreibt sie ebenfalls dorthin. Fehlt eine Eingabe, wird die Kennzahl übersprungen.
+
+| Datei | Eingaben | Inhalt | Beschreibung |
+|---|---|---|---|
+| `change_failure.csv` | `workflow_laeufe`, `release_prs` | ein Deployment pro Zeile, mit `fehlgeschlagen`, `grund`, `fall`, `wiederhergestellt`, `time_to_restore_min` | [DORA_Stabilitaet.md](../../docs/kennzahlen/DORA_Stabilitaet.md) |
+| `stabilitaet.csv` | zusätzlich `incidents` | pro Umgebung und für Incidents: Change Failure Rate, Time to Restore (Median, Min, Max), offene Fälle | [DORA_Stabilitaet.md](../../docs/kennzahlen/DORA_Stabilitaet.md) |
+
+Die Rechnung steht in `dora_stabilitaet.py`. Eine neue Kennzahl kommt in `KENNZAHLEN` in `sammeln.py`: Funktion `(daten, stand)`, Spalten und die Namen der Quellen, die sie braucht.
 
 ### Weitere Quellen
 
