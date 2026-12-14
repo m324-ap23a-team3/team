@@ -69,7 +69,7 @@ Beide Zielsysteme bekommen bei einem Release dieselbe Version aus demselben Pull
 | Aufwand und Verständlichkeit | klein, eine Datei, für alle im Team lesbar | grösser: Deployment, Service, Ingress, StatefulSet, Probes |
 | Kosten und Verfügbarkeit | eigener Server, läuft dauernd | Lab-Budget, Instanz stoppt mit dem Lab, IP wechselt |
 
-**Bewertung:** Für zwei kleine Services ohne Lastspitzen reicht Variante 1, und sie ist am einfachsten zu erklären und zu betreiben. Variante 2 löst die Punkte, die Variante 1 nicht kann: Deployment ohne Unterbruch, eine fehlerhafte Version kommt nie an Benutzer, und Skalieren ist eine Zeile. temp-01 ist heute das dauernd erreichbare System, aws-01 die technisch stärkere Lösung, die aber am Learner Lab hängt. Welche Umgebung als «Produktion» gilt, ist noch nicht ausdrücklich entschieden.
+**Bewertung:** Für zwei kleine Services ohne Lastspitzen reicht Variante 1, und sie ist am einfachsten zu erklären und zu betreiben. Variante 2 löst die Punkte, die Variante 1 nicht kann: Deployment ohne Unterbruch, eine fehlerhafte Version kommt nie an Benutzer, und Skalieren ist eine Zeile. temp-01 ist das dauernd erreichbare System, aws-01 die technisch stärkere Lösung, die aber am Learner Lab hängt. **Als Produktion gilt temp-01**, aws-01 wird getrennt ausgewiesen. So rechnen auch die DORA-Kennzahlen ([kennzahlen/DORA_Stabilitaet.md](./kennzahlen/DORA_Stabilitaet.md#was-als-produktion-zählt)).
 
 ## 4. Nachweis des deployten Artefakts
 
@@ -168,3 +168,4 @@ Mehr Instanzen von MS1 und MS2 helfen gegen Last und gegen den Absturz eines ein
 | Datum | Änderung |
 |---|---|
 | 14.12.2026 | Erste Version: Ablauf, Umgebungen, Varianten, Nachweis des Artefakts, Prüfung nach dem Deployment, Rollback, Skalierung und Ausfallsicherheit, offene Risiken (team#35, team#36). |
+| 14.12.2026 | Produktion festgelegt: temp-01, wie in den DORA-Kennzahlen (team#55, team#56). |
