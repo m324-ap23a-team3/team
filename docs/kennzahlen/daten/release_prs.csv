@@ -1,0 +1,11 @@
+nummer,app,version,erstellt,gemergt,merge_commit,titel,url
+13,ms1,1.0.0,2026-11-30T09:51:45Z,2026-11-30T09:54:50Z,c5ceb71eb600ab036af809d126d5a81e375edfc7,ms1 v1.0.0 auf temp-01,https://github.com/m324-ap23a-team3/infra/pull/13
+14,ms2,1.0.0,2026-11-30T09:51:59Z,2026-11-30T09:55:03Z,40b1124a00c87bb11d9a7f79414e928c18c6283a,ms2 v1.0.0 auf temp-01,https://github.com/m324-ap23a-team3/infra/pull/14
+16,ms2,1.0.1,2026-11-30T10:09:34Z,2026-11-30T10:10:39Z,a127e4ea5727faea05299f2a56725281ae269a01,ms2 v1.0.1 auf temp-01,https://github.com/m324-ap23a-team3/infra/pull/16
+17,ms2,1.0.2,2026-11-30T10:10:57Z,2026-11-30T10:14:11Z,d5f46cf84f03269e0ac92a2b94c2b16bfc6251a1,ms2 v1.0.2 auf temp-01,https://github.com/m324-ap23a-team3/infra/pull/17
+20,ms2,1.1.0,2026-12-07T08:23:00Z,2026-12-07T09:00:36Z,b21bde711a689fa2741bae011b45a522b065c9ad,ms2 1.1.0 auf temp-01 und aws-01,https://github.com/m324-ap23a-team3/infra/pull/20
+25,ms2,1.2.0,2026-12-07T09:21:25Z,2026-12-07T09:24:40Z,609579f34ca08e1dadcd005a5083b283e7869435,ms2 1.2.0 auf temp-01 und aws-01,https://github.com/m324-ap23a-team3/infra/pull/25
+26,ms1,1.1.0,2026-12-07T09:22:27Z,2026-12-07T09:24:53Z,2f6f9a44b221d4ab51887dfc5d019722952247fd,ms1 1.1.0 auf temp-01 und aws-01,https://github.com/m324-ap23a-team3/infra/pull/26
+27,ms2,1.3.0,2026-12-07T09:24:52Z,2026-12-07T09:26:35Z,ab34c0c947752e0b12a68fa2c3f7b258f83ec5be,ms2 1.3.0 auf temp-01 und aws-01,https://github.com/m324-ap23a-team3/infra/pull/27
+38,ms2,1.2.0,2026-12-14T08:09:25Z,2026-12-14T08:09:51Z,eb3bdd727aee44acc3c2cf37ef276c74bb14ca84,ms2 1.2.0 auf temp-01 und aws-01,https://github.com/m324-ap23a-team3/infra/pull/38
+39,ms2,1.3.0,2026-12-14T08:10:49Z,2026-12-14T08:11:07Z,51c13a274e1396a2f4beb2294f99d409f357927e,ms2 1.3.0 auf temp-01 und aws-01,https://github.com/m324-ap23a-team3/infra/pull/39

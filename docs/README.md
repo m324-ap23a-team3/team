@@ -9,6 +9,7 @@ Jeder Themenblock (gemäss D1) liegt in einer eigenen Datei.
 | Applikation / Technologie | [Applikation.md](./Applikation.md) | P2 |
 | Continuous Integration und Artefakte | [CI.md](./CI.md) | P3 |
 | Continuous Delivery und Deployment | [CD.md](./CD.md) | P4 |
+| Kennzahlen: Change Failure Rate und Time to Restore | [kennzahlen/DORA_Stabilitaet.md](./kennzahlen/DORA_Stabilitaet.md) | Z1 |
 
 Planung: [Projektplan.md](./Projektplan.md) (Epics und Issues)
 

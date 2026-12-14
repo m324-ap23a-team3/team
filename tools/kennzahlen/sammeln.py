@@ -13,10 +13,13 @@ import argparse
 import csv
 import datetime as dt
 import json
+import re
 import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+import dora_stabilitaet
 
 REPO = Path(__file__).resolve().parents[2]
 ZIEL = REPO / "docs" / "kennzahlen" / "daten"
@@ -126,8 +129,87 @@ def workflow_laeufe(von, bis):
     return sorted(zeilen, key=lambda z: (z["erstellt"], z["repo"], z["lauf_id"]))
 
 
+SPALTEN_RELEASE_PRS = ["nummer", "app", "version", "erstellt", "gemergt", "merge_commit", "titel", "url"]
+
+# Titel der Release-PRs aus infra: «ms2 1.2.0 auf temp-01 und aws-01», früher «ms2 v1.0.2 auf temp-01»
+RELEASE_PR_TITEL = re.compile(r"^(ms[12])\s+v?(\d+\.\d+\.\d+)\b")
+
+
+def release_pr_zeile(pr):
+    """Gemergter PR aus infra -> Zeile, wenn er eine Version setzt (Release oder Rollback), sonst None."""
+    treffer = RELEASE_PR_TITEL.match(pr.get("title") or "")
+    if not treffer or not pr.get("merged_at"):
+        return None
+    return {
+        "nummer": pr["number"],
+        "app": treffer.group(1),
+        "version": treffer.group(2),
+        "erstellt": pr.get("created_at") or "",
+        "gemergt": pr["merged_at"],
+        "merge_commit": pr.get("merge_commit_sha") or "",
+        "titel": pr["title"],
+        "url": pr.get("html_url") or "",
+    }
+
+
+def im_zeitraum(zeitpunkt, von, bis):
+    """ISO-Zeitstempel (UTC) liegt zwischen von und bis (Daten, inklusiv)."""
+    return bool(zeitpunkt) and von <= zeitpunkt[:10] <= bis
+
+
+def release_prs(von, bis):
+    """Gemergte PRs in infra, die den Image-Tag von ms1 oder ms2 setzen. Ein Merge deployt."""
+    prs = gh_api_zeilen(f"repos/{ORG}/infra/pulls?state=closed&per_page=100", ".[]")
+    zeilen = [z for z in map(release_pr_zeile, prs) if z and im_zeitraum(z["gemergt"], von, bis)]
+    print(f"  infra: {len(zeilen)} Release-PRs")
+    return sorted(zeilen, key=lambda z: z["gemergt"])
+
+
+SPALTEN_INCIDENTS = ["repo", "nummer", "titel", "status", "erstellt", "geschlossen", "url"]
+
+# Repos, in denen Issues mit Label «incident» gesucht werden
+REPOS_ISSUES = ("team", "ms1", "ms2", "infra")
+
+
+def incident_zeile(repo, issue):
+    return {
+        "repo": repo,
+        "nummer": issue["number"],
+        "titel": issue.get("title") or "",
+        "status": issue.get("state") or "",
+        "erstellt": issue.get("created_at") or "",
+        "geschlossen": issue.get("closed_at") or "",
+        "url": issue.get("html_url") or "",
+    }
+
+
+def incidents(von, bis):
+    """Issues mit Label «incident» in allen Repos, erstellt zwischen von und bis."""
+    zeilen = []
+    for repo in REPOS_ISSUES:
+        issues = gh_api_zeilen(f"repos/{ORG}/{repo}/issues?labels=incident&state=all&per_page=100",
+                               ".[] | select(.pull_request == null)")
+        treffer = [incident_zeile(repo, i) for i in issues if im_zeitraum(i.get("created_at"), von, bis)]
+        zeilen.extend(treffer)
+        print(f"  {repo}: {len(treffer)} Incidents")
+    return sorted(zeilen, key=lambda z: (z["erstellt"], z["repo"], z["nummer"]))
+
+
 QUELLEN = {
     "workflow_laeufe": (workflow_laeufe, SPALTEN_WORKFLOW_LAEUFE),
+    "release_prs": (release_prs, SPALTEN_RELEASE_PRS),
+    "incidents": (incidents, SPALTEN_INCIDENTS),
+}
+
+# --- Kennzahlen ---------------------------------------------------------------------------------
+# Eine Kennzahl rechnet aus den CSV-Dateien der Quellen und schreibt selbst eine CSV.
+# Funktion (daten) -> Liste von Zeilen; daten ist ein dict Quelle -> Zeilen aus der CSV.
+
+KENNZAHLEN = {
+    "change_failure": (dora_stabilitaet.change_failure, dora_stabilitaet.SPALTEN_CHANGE_FAILURE,
+                       ("workflow_laeufe", "release_prs")),
+    "stabilitaet": (dora_stabilitaet.stabilitaet, dora_stabilitaet.SPALTEN_STABILITAET,
+                    ("workflow_laeufe", "release_prs", "incidents")),
 }
 
 
@@ -143,6 +225,25 @@ def schreibe_csv(pfad, spalten, zeilen):
         schreiber.writerows(zeilen)
 
 
+def lese_csv(pfad):
+    with pfad.open(encoding="utf-8", newline="") as datei:
+        return list(csv.DictReader(datei))
+
+
+def rechne_kennzahlen(ziel, stand):
+    """Rechnet alle Kennzahlen aus den CSV-Dateien in ziel. Fehlt eine Eingabe, wird sie übersprungen."""
+    for name, (rechne, spalten, eingaben) in KENNZAHLEN.items():
+        fehlend = [e for e in eingaben if not (ziel / f"{e}.csv").exists()]
+        if fehlend:
+            print(f"{name}: übersprungen, es fehlt {', '.join(f'{e}.csv' for e in fehlend)}")
+            continue
+        daten = {e: lese_csv(ziel / f"{e}.csv") for e in eingaben}
+        zeilen = rechne(daten, stand)
+        pfad = ziel / f"{name}.csv"
+        schreibe_csv(pfad, spalten, zeilen)
+        print(f"{name}: {len(zeilen)} Zeilen -> {pfad}")
+
+
 # --- Aufruf -------------------------------------------------------------------------------------
 
 def datum(wert):
@@ -150,6 +251,13 @@ def datum(wert):
         return dt.date.fromisoformat(wert)
     except ValueError:
         raise argparse.ArgumentTypeError(f"kein Datum im Format JJJJ-MM-TT: {wert}")
+
+
+def stand_zeitpunkt(bis):
+    """Bis wann offene Fälle gemessen werden: jetzt, oder Ende des Tages «bis», falls früher."""
+    jetzt = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
+    tagesende = dt.datetime.combine(bis, dt.time(23, 59, 59), tzinfo=dt.timezone.utc)
+    return min(jetzt, tagesende)
 
 
 def argumente(argv=None):
@@ -185,6 +293,7 @@ def main(argv=None):
             pfad = args.ziel / f"{name}.csv"
             schreibe_csv(pfad, spalten, zeilen)
             print(f"  {len(zeilen)} Zeilen -> {pfad}")
+        rechne_kennzahlen(args.ziel, stand_zeitpunkt(args.bis))
     except Fehler as fehler:
         print(f"Fehler: {fehler}", file=sys.stderr)
         return 1
