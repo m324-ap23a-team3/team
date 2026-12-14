@@ -1,0 +1,3 @@
+# Zeitlogging pro Person (team#57): bleibt lokal, ins Repo kommen nur aggregierte Werte
+tools/kennzahlen/lokal/
+__pycache__/
