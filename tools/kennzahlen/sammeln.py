@@ -56,8 +56,11 @@ def gh(*argumente):
 def pruefe_gh_login():
     if shutil.which("gh") is None:
         raise Fehler("GitHub CLI nicht gefunden. Installieren: https://cli.github.com/")
+    # Nicht `gh auth status`: Das endet mit einem Fehler, sobald irgendein gespeichertes Konto ein
+    # ungültiges Token hat, auch wenn das aktive Konto funktioniert. Ein echter Aufruf prüft genau das,
+    # was das Skript braucht.
     try:
-        gh("auth", "status")
+        gh("api", "user", "--jq", ".login")
     except Fehler:
         raise Fehler("GitHub CLI ist nicht angemeldet. Zuerst `gh auth login` ausführen.")
 

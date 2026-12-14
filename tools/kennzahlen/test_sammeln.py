@@ -70,6 +70,23 @@ class WorkflowLaeufe(unittest.TestCase):
         self.assertEqual([z["repo"] for z in zeilen], ["ms2", "ms1", "infra"])
 
 
+class GhLogin(unittest.TestCase):
+    def test_login_wird_mit_einem_echten_aufruf_geprueft(self):
+        """Happy Path: Geprüft wird mit `gh api user`, nicht mit `gh auth status` (scheitert bei einem
+        ungültigen Token eines inaktiven Kontos, obwohl das aktive Konto funktioniert)."""
+        with mock.patch.object(sammeln.shutil, "which", return_value="gh"), \
+                mock.patch.object(sammeln, "gh", return_value="ardit\n") as gh:
+            sammeln.pruefe_gh_login()
+        gh.assert_called_once_with("api", "user", "--jq", ".login")
+
+    def test_ohne_login_gibt_es_eine_verstaendliche_meldung(self):
+        """Sad Path: Schlägt der Aufruf fehl, sagt die Meldung, was zu tun ist."""
+        with mock.patch.object(sammeln.shutil, "which", return_value="gh"), \
+                mock.patch.object(sammeln, "gh", side_effect=sammeln.Fehler("HTTP 401")):
+            with self.assertRaisesRegex(sammeln.Fehler, "gh auth login"):
+                sammeln.pruefe_gh_login()
+
+
 class ReleasePrs(unittest.TestCase):
     def test_titel_mit_und_ohne_v(self):
         for titel, erwartet in [("ms2 1.2.0 auf temp-01 und aws-01", ("ms2", "1.2.0")),
