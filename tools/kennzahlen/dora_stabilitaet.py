@@ -71,7 +71,7 @@ def rollbacks(release_prs):
     return gefunden
 
 
-def change_failure(daten, stand):
+def change_failure(daten, stand, von=None):
     """Eine Zeile pro Deployment, mit Fehlerkennzeichen und Time to Restore pro Fall."""
     laeufe = deployments(daten["workflow_laeufe"])
     zeilen = []
@@ -151,7 +151,7 @@ def hinweis(faelle, behoben):
     return ""
 
 
-def stabilitaet(daten, stand):
+def stabilitaet(daten, stand, von=None):
     """Zusammenfassung pro Umgebung und für Incidents."""
     zeilen = change_failure(daten, stand)
     ergebnis = []

@@ -20,6 +20,7 @@ import sys
 from pathlib import Path
 
 import dora_stabilitaet
+import dora_tempo
 
 REPO = Path(__file__).resolve().parents[2]
 ZIEL = REPO / "docs" / "kennzahlen" / "daten"
@@ -195,17 +196,114 @@ def incidents(von, bis):
     return sorted(zeilen, key=lambda z: (z["erstellt"], z["repo"], z["nummer"]))
 
 
+SPALTEN_RELEASES = ["repo", "tag", "version", "veroeffentlicht", "url"]
+
+# Repos, deren Releases als Image nach temp-01 und aws-01 gehen
+REPOS_APPS = ("ms1", "ms2")
+
+VERSION_TAG = re.compile(r"^v(\d+\.\d+\.\d+)$")
+
+
+def release_zeilen(repo):
+    """Veröffentlichte Releases eines Repos mit Tag vX.Y.Z, nach Version aufsteigend."""
+    alle = gh_api_zeilen(f"repos/{ORG}/{repo}/releases?per_page=100",
+                         ".[] | select(.draft == false and .published_at != null)")
+    zeilen = []
+    for r in alle:
+        treffer = VERSION_TAG.match(r.get("tag_name") or "")
+        if treffer:
+            zeilen.append({"repo": repo, "tag": r["tag_name"], "version": treffer.group(1),
+                           "veroeffentlicht": r["published_at"], "url": r.get("html_url") or ""})
+    return sorted(zeilen, key=lambda z: tuple(int(t) for t in z["version"].split(".")))
+
+
+def releases(von, bis):
+    """Releases von ms1 und ms2, unabhängig vom Zeitraum: PRs im Zeitraum können in älteren stecken."""
+    zeilen = []
+    for repo in REPOS_APPS:
+        eigene = release_zeilen(repo)
+        zeilen.extend(eigene)
+        print(f"  {repo}: {len(eigene)} Releases")
+    return zeilen
+
+
+SPALTEN_RELEASE_COMMITS = ["repo", "tag", "commit"]
+
+
+def release_commits(von, bis):
+    """Welche Commits ein Release neu ausliefert: die Commits seit dem Release davor."""
+    zeilen = []
+    for repo in REPOS_APPS:
+        vorher = None
+        for release in release_zeilen(repo):
+            tag = release["tag"]
+            if vorher:
+                pfad = f"repos/{ORG}/{repo}/compare/{vorher}...{tag}?per_page=100"
+                shas = gh_api_zeilen(pfad, ".commits[] | {sha}")
+            else:
+                shas = gh_api_zeilen(f"repos/{ORG}/{repo}/commits?sha={tag}&per_page=100", ".[] | {sha}")
+            zeilen.extend({"repo": repo, "tag": tag, "commit": s["sha"]} for s in shas)
+            vorher = tag
+        print(f"  {repo}: {sum(z['repo'] == repo for z in zeilen)} Commits")
+    return zeilen
+
+
+SPALTEN_APP_PRS = ["repo", "nummer", "titel", "erster_commit", "erstellt", "gemergt", "merge_commit", "url"]
+
+
+def erster_commit(repo, nummer):
+    """Frühestes Autordatum der Commits eines PRs, ohne Merge-Commits (z. B. «Merge branch 'main'»)."""
+    commits = gh_api_zeilen(f"repos/{ORG}/{repo}/pulls/{nummer}/commits?per_page=100",
+                            ".[] | select((.parents | length) == 1) | {datum: .commit.author.date}")
+    daten = sorted(c["datum"] for c in commits if c.get("datum"))
+    return daten[0] if daten else ""
+
+
+def app_pr_zeile(repo, pr, erster):
+    return {
+        "repo": repo,
+        "nummer": pr["number"],
+        "titel": pr.get("title") or "",
+        "erster_commit": erster,
+        "erstellt": pr.get("created_at") or "",
+        "gemergt": pr["merged_at"],
+        "merge_commit": pr.get("merge_commit_sha") or "",
+        "url": pr.get("html_url") or "",
+    }
+
+
+def app_prs(von, bis):
+    """In main gemergte PRs von ms1 und ms2, gemergt zwischen von und bis, mit erstem Commit."""
+    zeilen = []
+    for repo in REPOS_APPS:
+        prs = gh_api_zeilen(f"repos/{ORG}/{repo}/pulls?state=closed&base=main&per_page=100", ".[]")
+        gemergt = [p for p in prs if im_zeitraum(p.get("merged_at"), von, bis)]
+        zeilen.extend(app_pr_zeile(repo, p, erster_commit(repo, p["number"])) for p in gemergt)
+        print(f"  {repo}: {len(gemergt)} PRs")
+    return sorted(zeilen, key=lambda z: (z["gemergt"], z["repo"], z["nummer"]))
+
+
 QUELLEN = {
     "workflow_laeufe": (workflow_laeufe, SPALTEN_WORKFLOW_LAEUFE),
     "release_prs": (release_prs, SPALTEN_RELEASE_PRS),
     "incidents": (incidents, SPALTEN_INCIDENTS),
+    "releases": (releases, SPALTEN_RELEASES),
+    "release_commits": (release_commits, SPALTEN_RELEASE_COMMITS),
+    "app_prs": (app_prs, SPALTEN_APP_PRS),
 }
 
 # --- Kennzahlen ---------------------------------------------------------------------------------
 # Eine Kennzahl rechnet aus den CSV-Dateien der Quellen und schreibt selbst eine CSV.
-# Funktion (daten) -> Liste von Zeilen; daten ist ein dict Quelle -> Zeilen aus der CSV.
+# Funktion (daten, stand, von) -> Liste von Zeilen; daten ist ein dict Quelle -> Zeilen aus der
+# CSV, stand der Zeitpunkt für offene Fälle, von das Startdatum des Zeitraums.
 
 KENNZAHLEN = {
+    "deployment_frequenz": (dora_tempo.deployment_frequenz, dora_tempo.SPALTEN_DEPLOYMENT_FREQUENZ,
+                            ("workflow_laeufe", "release_prs")),
+    "lead_time": (dora_tempo.lead_time, dora_tempo.SPALTEN_LEAD_TIME,
+                  ("workflow_laeufe", "release_prs", "releases", "release_commits", "app_prs")),
+    "tempo": (dora_tempo.tempo, dora_tempo.SPALTEN_TEMPO,
+              ("workflow_laeufe", "release_prs", "releases", "release_commits", "app_prs")),
     "change_failure": (dora_stabilitaet.change_failure, dora_stabilitaet.SPALTEN_CHANGE_FAILURE,
                        ("workflow_laeufe", "release_prs")),
     "stabilitaet": (dora_stabilitaet.stabilitaet, dora_stabilitaet.SPALTEN_STABILITAET,
@@ -230,7 +328,7 @@ def lese_csv(pfad):
         return list(csv.DictReader(datei))
 
 
-def rechne_kennzahlen(ziel, stand):
+def rechne_kennzahlen(ziel, stand, von):
     """Rechnet alle Kennzahlen aus den CSV-Dateien in ziel. Fehlt eine Eingabe, wird sie übersprungen."""
     for name, (rechne, spalten, eingaben) in KENNZAHLEN.items():
         fehlend = [e for e in eingaben if not (ziel / f"{e}.csv").exists()]
@@ -238,7 +336,7 @@ def rechne_kennzahlen(ziel, stand):
             print(f"{name}: übersprungen, es fehlt {', '.join(f'{e}.csv' for e in fehlend)}")
             continue
         daten = {e: lese_csv(ziel / f"{e}.csv") for e in eingaben}
-        zeilen = rechne(daten, stand)
+        zeilen = rechne(daten, stand, von)
         pfad = ziel / f"{name}.csv"
         schreibe_csv(pfad, spalten, zeilen)
         print(f"{name}: {len(zeilen)} Zeilen -> {pfad}")
@@ -293,7 +391,7 @@ def main(argv=None):
             pfad = args.ziel / f"{name}.csv"
             schreibe_csv(pfad, spalten, zeilen)
             print(f"  {len(zeilen)} Zeilen -> {pfad}")
-        rechne_kennzahlen(args.ziel, stand_zeitpunkt(args.bis))
+        rechne_kennzahlen(args.ziel, stand_zeitpunkt(args.bis), args.von)
     except Fehler as fehler:
         print(f"Fehler: {fehler}", file=sys.stderr)
         return 1

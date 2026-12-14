@@ -1,0 +1,7 @@
+kennzahl,umfang,anzahl,mittel,median,min,max,einheit,hinweis
+deployment_frequency,"temp-01, alle Deployments",16,5.3,6,3,7,Deployments pro Woche,"3 von 3 Wochen mit Deployment, ab Woche 2026-11-30"
+deployment_frequency,"temp-01, nur Releases von ms1/ms2",10,3.3,4,2,4,Deployments pro Woche,"3 von 3 Wochen mit Deployment, ab Woche 2026-11-30"
+lead_time_for_changes,"ab erstem Commit, alle PRs in Produktion",22,69.3,1.1,0.3,335.8,Stunden,
+lead_time_for_changes,"ab erstem Commit, PRs gemergt nach dem ersten Deployment (2026-11-30)",13,13.5,0.4,0.3,169.2,Stunden,
+lead_time_for_changes,"ab PR-Erstellung, alle PRs in Produktion",22,69.3,1.1,0.3,335.8,Stunden,
+lead_time_for_changes,noch nicht in Produktion,1,,,,,PRs,ms1#25 (ohne Release)
