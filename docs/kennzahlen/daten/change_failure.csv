@@ -1,0 +1,28 @@
+umgebung,produktion,lauf_nummer,lauf_id,commit,erstellt,ende,ergebnis,fehlgeschlagen,grund,fall,wiederhergestellt,time_to_restore_min,url
+aws-01,nein,1,47779250554,ae0199786c66e402997f3b012db69692b4cb0a60,2026-12-07T08:19:12Z,2026-12-07T08:19:25Z,success,nein,,,,,https://github.com/m324-ap23a-team3/infra/actions/runs/47779250554
+aws-01,nein,2,47785666906,b21bde711a689fa2741bae011b45a522b065c9ad,2026-12-07T09:00:38Z,2026-12-07T09:01:19Z,success,nein,,,,,https://github.com/m324-ap23a-team3/infra/actions/runs/47785666906
+aws-01,nein,3,47789562017,2613a4e9899a7aa99ab8c124d4ed750ac71ddff9,2026-12-07T09:24:06Z,2026-12-07T09:24:19Z,success,nein,,,,,https://github.com/m324-ap23a-team3/infra/actions/runs/47789562017
+aws-01,nein,4,47789667373,609579f34ca08e1dadcd005a5083b283e7869435,2026-12-07T09:24:43Z,2026-12-07T09:25:01Z,success,nein,,,,,https://github.com/m324-ap23a-team3/infra/actions/runs/47789667373
+aws-01,nein,5,47789703545,2f6f9a44b221d4ab51887dfc5d019722952247fd,2026-12-07T09:24:56Z,2026-12-07T09:25:52Z,success,nein,,,,,https://github.com/m324-ap23a-team3/infra/actions/runs/47789703545
+aws-01,nein,6,47789991647,ab34c0c947752e0b12a68fa2c3f7b258f83ec5be,2026-12-07T09:26:37Z,2026-12-07T09:27:14Z,success,nein,,,,,https://github.com/m324-ap23a-team3/infra/actions/runs/47789991647
+aws-01,nein,7,47795943461,a13c5a0189df3104e8314c7a94dee35b6b7f16a3,2026-12-07T10:01:40Z,2026-12-07T10:02:20Z,success,nein,,,,,https://github.com/m324-ap23a-team3/infra/actions/runs/47795943461
+aws-01,nein,8,49240003513,5004b7d9fefd3a10fb98364c1c282a036402abdd,2026-12-14T07:59:48Z,2026-12-14T08:08:57Z,failure,ja,Deploy-Lauf failure,aws-01#8,offen,,https://github.com/m324-ap23a-team3/infra/actions/runs/49240003513
+aws-01,nein,9,49241526644,eb3bdd727aee44acc3c2cf37ef276c74bb14ca84,2026-12-14T08:09:54Z,2026-12-14T08:15:33Z,cancelled,ja,Deploy-Lauf cancelled,aws-01#8,,,https://github.com/m324-ap23a-team3/infra/actions/runs/49241526644
+aws-01,nein,10,49241728689,51c13a274e1396a2f4beb2294f99d409f357927e,2026-12-14T08:11:10Z,2026-12-14T08:15:18Z,cancelled,ja,Deploy-Lauf cancelled,aws-01#8,,,https://github.com/m324-ap23a-team3/infra/actions/runs/49241728689
+aws-01,nein,11,49253471871,a5673aa8ae95f7f2ef25a1b87d1e434f0274f0de,2026-12-14T09:22:32Z,2026-12-14T09:23:01Z,failure,ja,Deploy-Lauf failure,aws-01#8,,,https://github.com/m324-ap23a-team3/infra/actions/runs/49253471871
+temp-01,ja,1,46388134573,5e744bda4fdd530b31dfcd8cdb3cb4625d77b8eb,2026-11-30T09:11:00Z,2026-11-30T09:12:43Z,success,nein,,,,,https://github.com/m324-ap23a-team3/infra/actions/runs/46388134573
+temp-01,ja,2,46393727156,b10a3baa3fceb3dc1a2213da54d560b97c7589bb,2026-11-30T09:46:36Z,2026-11-30T09:46:55Z,success,nein,,,,,https://github.com/m324-ap23a-team3/infra/actions/runs/46393727156
+temp-01,ja,3,46395015338,c5ceb71eb600ab036af809d126d5a81e375edfc7,2026-11-30T09:54:53Z,2026-11-30T09:55:11Z,success,nein,,,,,https://github.com/m324-ap23a-team3/infra/actions/runs/46395015338
+temp-01,ja,4,46395047030,40b1124a00c87bb11d9a7f79414e928c18c6283a,2026-11-30T09:55:05Z,2026-11-30T09:55:27Z,success,nein,,,,,https://github.com/m324-ap23a-team3/infra/actions/runs/46395047030
+temp-01,ja,5,46395746930,4b989ed883a62624fa54b3480fbe382ad1aaddc4,2026-11-30T09:59:40Z,2026-11-30T09:59:55Z,success,nein,,,,,https://github.com/m324-ap23a-team3/infra/actions/runs/46395746930
+temp-01,ja,6,46397520816,a127e4ea5727faea05299f2a56725281ae269a01,2026-11-30T10:10:42Z,2026-11-30T10:10:59Z,success,nein,,,,,https://github.com/m324-ap23a-team3/infra/actions/runs/46397520816
+temp-01,ja,7,46398084482,d5f46cf84f03269e0ac92a2b94c2b16bfc6251a1,2026-11-30T10:14:14Z,2026-11-30T10:14:30Z,success,nein,,,,,https://github.com/m324-ap23a-team3/infra/actions/runs/46398084482
+temp-01,ja,8,47785667015,b21bde711a689fa2741bae011b45a522b065c9ad,2026-12-07T09:00:38Z,2026-12-07T09:01:06Z,success,nein,,,,,https://github.com/m324-ap23a-team3/infra/actions/runs/47785667015
+temp-01,ja,9,47789536769,8432a13d135c3c16e1dbf69dcc3af3cc8f6b87e4,2026-12-07T09:23:57Z,2026-12-07T09:24:11Z,success,nein,,,,,https://github.com/m324-ap23a-team3/infra/actions/runs/47789536769
+temp-01,ja,10,47789561877,2613a4e9899a7aa99ab8c124d4ed750ac71ddff9,2026-12-07T09:24:06Z,2026-12-07T09:24:25Z,success,nein,,,,,https://github.com/m324-ap23a-team3/infra/actions/runs/47789561877
+temp-01,ja,11,47789667620,609579f34ca08e1dadcd005a5083b283e7869435,2026-12-07T09:24:43Z,2026-12-07T09:25:02Z,success,nein,,,,,https://github.com/m324-ap23a-team3/infra/actions/runs/47789667620
+temp-01,ja,12,47789704051,2f6f9a44b221d4ab51887dfc5d019722952247fd,2026-12-07T09:24:56Z,2026-12-07T09:25:19Z,success,nein,,,,,https://github.com/m324-ap23a-team3/infra/actions/runs/47789704051
+temp-01,ja,13,47789991675,ab34c0c947752e0b12a68fa2c3f7b258f83ec5be,2026-12-07T09:26:37Z,2026-12-07T09:26:54Z,success,nein,,,,,https://github.com/m324-ap23a-team3/infra/actions/runs/47789991675
+temp-01,ja,14,49240003660,5004b7d9fefd3a10fb98364c1c282a036402abdd,2026-12-14T07:59:48Z,2026-12-14T08:00:04Z,success,nein,,,,,https://github.com/m324-ap23a-team3/infra/actions/runs/49240003660
+temp-01,ja,15,49241526614,eb3bdd727aee44acc3c2cf37ef276c74bb14ca84,2026-12-14T08:09:54Z,2026-12-14T08:10:15Z,success,nein,,,,,https://github.com/m324-ap23a-team3/infra/actions/runs/49241526614
+temp-01,ja,16,49241728641,51c13a274e1396a2f4beb2294f99d409f357927e,2026-12-14T08:11:10Z,2026-12-14T08:11:29Z,success,nein,,,,,https://github.com/m324-ap23a-team3/infra/actions/runs/49241728641

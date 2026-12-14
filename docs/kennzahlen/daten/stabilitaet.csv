@@ -1,0 +1,4 @@
+bereich,produktion,deployments,fehlgeschlagen,change_failure_rate_pct,faelle,faelle_behoben,ttr_median_min,ttr_min_min,ttr_max_min,faelle_offen,offen_laengster_min,hinweis
+temp-01,ja,16,0,0.0,0,0,,,,0,,keine Fälle
+aws-01,nein,11,4,36.4,1,0,,,,1,105.7,noch kein Fall behoben
+incidents,,,,,0,0,,,,0,,keine Fälle
