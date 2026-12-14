@@ -1,0 +1,102 @@
+"""Tests für sammeln.py, ohne Netzwerk und ohne gh-Login.
+
+  python -m unittest discover -s tools/kennzahlen
+"""
+import csv
+import datetime as dt
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+import sammeln
+
+LAUF = {
+    "id": 47789155865,
+    "name": "CI",
+    "path": ".github/workflows/ci.yml",
+    "run_number": 12,
+    "run_attempt": 2,
+    "event": "pull_request",
+    "head_branch": "feature/4-post",
+    "head_sha": "d9156371ac2ac0b7f0102005370f48696777dc19",
+    "status": "completed",
+    "conclusion": "failure",
+    "created_at": "2026-12-07T09:21:40Z",
+    "run_started_at": "2026-12-07T09:21:40Z",
+    "updated_at": "2026-12-07T09:23:10Z",
+    "html_url": "https://github.com/m324-ap23a-team3/ms1/actions/runs/47789155865",
+}
+
+
+class WorkflowLaufZeile(unittest.TestCase):
+    def test_felder_werden_uebernommen(self):
+        zeile = sammeln.workflow_lauf_zeile("ms1", LAUF)
+        self.assertEqual(zeile["repo"], "ms1")
+        self.assertEqual(zeile["workflow"], "CI")
+        self.assertEqual(zeile["ergebnis"], "failure")
+        self.assertEqual(zeile["versuch"], 2)
+        self.assertEqual(zeile["dauer_s"], 90)
+
+    def test_zeile_hat_genau_die_spalten(self):
+        zeile = sammeln.workflow_lauf_zeile("ms1", LAUF)
+        self.assertEqual(list(zeile), sammeln.SPALTEN_WORKFLOW_LAEUFE)
+
+    def test_laufender_lauf_hat_keine_dauer_und_kein_ergebnis(self):
+        lauf = dict(LAUF, status="in_progress", conclusion=None)
+        zeile = sammeln.workflow_lauf_zeile("ms1", lauf)
+        self.assertEqual(zeile["dauer_s"], "")
+        self.assertEqual(zeile["ergebnis"], "")
+
+
+class WorkflowLaeufe(unittest.TestCase):
+    def test_sammelt_alle_repos_mit_zeitraum_und_sortiert(self):
+        aufrufe = []
+
+        def falsches_gh(pfad, jq):
+            aufrufe.append(pfad)
+            if "/ms2/" in pfad:
+                return [dict(LAUF, id=2, created_at="2026-12-01T08:00:00Z")]
+            if "/infra/" in pfad:
+                return [dict(LAUF, id=3, created_at="2026-12-10T08:00:00Z")]
+            return [LAUF]
+
+        with mock.patch.object(sammeln, "gh_api_zeilen", falsches_gh), \
+                mock.patch("builtins.print"):
+            zeilen = sammeln.workflow_laeufe("2026-11-09", "2026-12-14")
+
+        self.assertEqual(len(aufrufe), 3)
+        self.assertTrue(all("created=2026-11-09..2026-12-14" in pfad for pfad in aufrufe))
+        self.assertEqual([z["repo"] for z in zeilen], ["ms2", "ms1", "infra"])
+
+
+class Argumente(unittest.TestCase):
+    def test_standard_ist_ganzes_projekt_und_alle_quellen(self):
+        args = sammeln.argumente([])
+        self.assertEqual(args.von, dt.date(2026, 11, 9))
+        self.assertEqual(args.bis, dt.date.today())
+        self.assertEqual(args.quellen, list(sammeln.QUELLEN))
+
+    def test_von_nach_bis_wird_abgelehnt(self):
+        with self.assertRaises(SystemExit), mock.patch("sys.stderr"):
+            sammeln.argumente(["--von", "2026-12-14", "--bis", "2026-12-01"])
+
+    def test_falsches_datum_wird_abgelehnt(self):
+        with self.assertRaises(SystemExit), mock.patch("sys.stderr"):
+            sammeln.argumente(["--von", "14.12.2026"])
+
+
+class SchreibeCsv(unittest.TestCase):
+    def test_kopfzeile_und_inhalt(self):
+        with tempfile.TemporaryDirectory() as ordner:
+            pfad = Path(ordner) / "unter" / "test.csv"
+            zeile = sammeln.workflow_lauf_zeile("ms1", LAUF)
+            sammeln.schreibe_csv(pfad, sammeln.SPALTEN_WORKFLOW_LAEUFE, [zeile])
+            with pfad.open(encoding="utf-8", newline="") as datei:
+                gelesen = list(csv.DictReader(datei))
+        self.assertEqual(len(gelesen), 1)
+        self.assertEqual(gelesen[0]["lauf_id"], "47789155865")
+
+
+if __name__ == "__main__":
+    unittest.main()
