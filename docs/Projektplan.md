@@ -32,7 +32,7 @@ flowchart LR
 | [E3](#e3-ms2-tickets) | [team#8](https://github.com/m324-ap23a-team3/team/issues/8) | US3 mit MS1-Aufruf und Unit Tests | ms2 | P2 | 7 | ~8 h |
 | [E4](#e4-continuous-integration-und-artefakte) | [team#9](https://github.com/m324-ap23a-team3/team/issues/9) | Pipeline-Varianten, Teststufen, versioniertes Image | ms1, ms2 | P3 | 12 | ~12 h |
 | [E5](#e5-continuous-deployment) | [team#10](https://github.com/m324-ap23a-team3/team/issues/10) | Umgebungen, Deployment auf AWS, Rollout, Rollback | infra o. a. | P4 | 13 | ~14 h |
-| [E6](#e6-zusätze-z1z3-optional) | [team#11](https://github.com/m324-ap23a-team3/team/issues/11) | Kennzahlen, Ticketsystem, Monitoring | team, infra | Z1–Z3 | 20 | ~28 h |
+| [E6](#e6-zusätze-z1z3-optional) | [team#11](https://github.com/m324-ap23a-team3/team/issues/11) | Kennzahlen, Ticketsystem, Monitoring | team, infra | Z1–Z3 | 27 | ~37 h |
 
 **Reihenfolge:** E0 und E1 (D2) zuerst, weil Board und Branching-Strategie vor dem ersten Code stehen müssen. E2 und E3 laufen parallel: MS2 kann mit einem gemockten MS1-Client starten. E4 beginnt laut P3 **parallel** zur Entwicklung, sobald es Code gibt. E5 setzt ein versioniertes Image aus E4 voraus.
 
@@ -185,7 +185,14 @@ flowchart LR
 | E6-4d [team#66](https://github.com/m324-ap23a-team3/team/issues/66) | Z2 Durchlauf Kundenticket bis Fix in Produktion | team | Task | 90 | Echter Fehler vom Ticket über Eskalation, Branch, Review, Pipeline und PATCH-Release bis Produktion, mit Nachweis-Links und Diagramm. |
 | E6-4e [team#67](https://github.com/m324-ap23a-team3/team/issues/67) | Z2 Kennzahlen aus dem Ticketsystem für Z1 | team | Task | 60 | Mindestens drei Ticket-Kennzahlen im Z1-Sammelskript, nur aggregiert, keine Kundendaten im Repo. |
 | E6-5 [infra#9](https://github.com/m324-ap23a-team3/infra/issues/9) | Z3 Monitoring-Stack wählen und aufsetzen | infra | Task | 90 | Z. B. Prometheus und Grafana oder CloudWatch; System- und Anwendungsmetriken werden gesammelt. |
+| E6-5a [infra#30](https://github.com/m324-ap23a-team3/infra/issues/30) | Z3 Monitoring-Architektur festlegen und dokumentieren | infra | Task | 45 | Entscheid Prometheus, Loki und Grafana auf `aws-01` begründet; Diagramm, Installationsweg, Ressourcen-Budget und Zugriff in `docs/monitoring.md`. |
+| E6-5b [infra#31](https://github.com/m324-ap23a-team3/infra/issues/31) | Z3 Prometheus und Grafana auf aws-01 installieren | infra | Task | 90 | Reproduzierbar aus dem Repo; Systemmetriken von Node und Pods; Limits und Aufbewahrung gesetzt; Passwort nur als Secret. |
+| E6-5c [infra#32](https://github.com/m324-ap23a-team3/infra/issues/32) | Z3 Anwendungsmetriken /metrics in ms1 und ms2 | ms1, ms2, infra | Task | 90 | Requests, Statuscodes und Antwortzeiten über `/metrics`, nur im Cluster erreichbar; Prometheus-Targets «up». |
 | E6-6 [infra#10](https://github.com/m324-ap23a-team3/infra/issues/10) | Z3 Dashboard und Logs | infra | Task | 90 | Dashboard mit Requests, Statuscodes und Ressourcen; Logs zentral einsehbar; dokumentiert. |
+| E6-6a [infra#33](https://github.com/m324-ap23a-team3/infra/issues/33) | Z3 Logs zentral mit Loki sammeln | infra | Task | 90 | Container-Logs aus `m324` in Loki, in Grafana nach Service filterbar; keine Secrets in den Logs. |
+| E6-6b [infra#34](https://github.com/m324-ap23a-team3/infra/issues/34) | Z3 Grafana-Dashboard für das Ticketsystem | infra | Task | 90 | Requests, Statuscodes, Antwortzeit, Ressourcen, Status und Fehler-Logs; Dashboard als JSON im Repo provisioniert. |
+| E6-6c [infra#35](https://github.com/m324-ap23a-team3/infra/issues/35) | Z3 Alarme bei Ausfall und Fehlern | infra | Task | 60 | Mindestens zwei Alarmregeln mit Benachrichtigung ans Team, einmal bewusst ausgelöst; Vorgehen bei Alarm beschrieben. |
+| E6-6d [infra#36](https://github.com/m324-ap23a-team3/infra/issues/36) | Z3 Monitoring dokumentieren und vorführen | infra | Task | 60 | Tabelle der Metriken mit Aussage und Grund, Screenshots mit provozierter Störung, Grenzen der Lösung. |
 
 ---
 
@@ -196,3 +203,4 @@ flowchart LR
 | 16.11.2026 | Erste Version, Epics und Issues auf GitHub angelegt |
 | 14.12.2026 | Z1 in Sub-Issues E6-1a bis E6-2b aufgeteilt (team#54 bis team#60), Zeitlogging in tymeprint |
 | 14.12.2026 | Z2 in Sub-Issues E6-3a bis E6-4e aufgeteilt (team#61 bis team#67) |
+| 14.12.2026 | Z3 in Sub-Issues E6-5a bis E6-6d aufgeteilt (infra#30 bis infra#36), Prometheus, Loki und Grafana auf `aws-01` |
