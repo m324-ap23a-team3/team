@@ -30,6 +30,7 @@ Lehrperson: [@yvesnussletbz](https://github.com/yvesnussletbz) (Owner)
 | Board | [Kanban](https://github.com/orgs/m324-ap23a-team3/projects/3/views/2) · [Übersicht aller Issues](https://github.com/orgs/m324-ap23a-team3/projects/3/views/3) · [Epics](https://github.com/orgs/m324-ap23a-team3/projects/3/views/4) |
 | Repositories | [ms1](https://github.com/m324-ap23a-team3/ms1) · [ms2](https://github.com/m324-ap23a-team3/ms2) |
 | Dokumentation | [docs/](./docs/) · [Meetings und Arbeitsprozesse](./docs/Meetings_Arbeitsprozesse.md) |
+| Kennzahlen (Z1) | Rohdaten sammeln: [tools/kennzahlen](./tools/kennzahlen/), Daten in [docs/kennzahlen/daten](./docs/kennzahlen/daten/) |
 | Produktion | (ab P4) |
 
 `main` ist in `ms1` und `ms2` geschützt: Änderungen nur über Pull Request mit 1 Approval und grünem Check `test`.
