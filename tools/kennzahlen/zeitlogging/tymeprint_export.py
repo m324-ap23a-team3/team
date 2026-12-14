@@ -24,7 +24,7 @@ AGGREGIERT = REPO / "docs" / "kennzahlen" / "daten" / "zeitlogging.csv"
 PROJEKTSTART = "2026-11-09"
 
 SPALTEN = ["datum", "wer", "ticket", "art", "minuten", "beschreibung", "projekt", "task"]
-SPALTEN_AGGREGIERT = ["datum", "ticket", "art", "projekt", "minuten", "eintraege"]
+SPALTEN_AGGREGIERT = ["datum", "ticket", "art", "projekt", "minuten", "eintraege", "grund"]
 
 # Ticket in der Beschreibung, z. B. «ms2#5 Validierung» -> ms2#5. Ohne Repo-Angabe ist ein #5 nicht eindeutig.
 TICKET = re.compile(r"\b(team|ms1|ms2|infra)#(\d+)\b", re.IGNORECASE)
@@ -84,16 +84,28 @@ def normalisiere(eintrag, wer, zu_lokal):
     }
 
 
+def grund_aus(art, beschreibung):
+    """Grund der Wartezeit für die Auswertung «Warten nach Grund» (team#58): der Text nach «auf»,
+    ohne Ticket. Für alle anderen Arten leer, damit keine Beschreibungen ins öffentliche Repo kommen."""
+    if art != "Warten":
+        return ""
+    text = TICKET.sub("", beschreibung or "")
+    treffer = re.search(r"\b(?:warten|wartet|gewartet|wartezeit)\b(?:\s+auf)?\s*(.*)", text, re.IGNORECASE)
+    grund = (treffer.group(1) if treffer else text).strip(" .,:;-")
+    return grund[:60] if grund else "ohne Angabe"
+
+
 def aggregiere(zeilen):
-    """Summe pro Tag, Ticket, Art und Projekt über alle Personen. Ohne Namen und ohne Beschreibung."""
+    """Summe pro Tag, Ticket, Art und Projekt über alle Personen. Ohne Namen und ohne Beschreibung,
+    nur bei Wartezeit mit dem Grund."""
     summen = {}
     for z in zeilen:
-        schluessel = (z["datum"], z["ticket"], z["art"], z["projekt"])
+        schluessel = (z["datum"], z["ticket"], z["art"], z["projekt"], grund_aus(z["art"], z.get("beschreibung")))
         minuten, anzahl = summen.get(schluessel, (0, 0))
         summen[schluessel] = (minuten + int(z["minuten"]), anzahl + 1)
     return [
-        {"datum": d, "ticket": t, "art": a, "projekt": p, "minuten": m, "eintraege": n}
-        for (d, t, a, p), (m, n) in sorted(summen.items())
+        {"datum": d, "ticket": t, "art": a, "projekt": p, "minuten": m, "eintraege": n, "grund": g}
+        for (d, t, a, p, g), (m, n) in sorted(summen.items())
     ]
 
 

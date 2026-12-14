@@ -92,14 +92,21 @@ class ZeilenTests(unittest.TestCase):
         ergebnis = tx.aggregiere(zeilen)
         self.assertEqual(
             [
-                {"datum": "2026-12-07", "ticket": "Meetings", "art": "Meeting", "projekt": "Meetings", "minuten": 30, "eintraege": 2},
-                {"datum": "2026-12-07", "ticket": "infra#8", "art": "Arbeit", "projekt": "P4", "minuten": 25, "eintraege": 1},
+                {"datum": "2026-12-07", "ticket": "Meetings", "art": "Meeting", "projekt": "Meetings", "minuten": 30, "eintraege": 2, "grund": ""},
+                {"datum": "2026-12-07", "ticket": "infra#8", "art": "Arbeit", "projekt": "P4", "minuten": 25, "eintraege": 1, "grund": ""},
             ],
             ergebnis,
         )
         for zeile in ergebnis:
             self.assertNotIn("wer", zeile)
             self.assertNotIn("beschreibung", zeile)
+
+    def test_grund_nur_bei_wartezeit(self):
+        """Der Grund kommt nur bei Art Warten in die aggregierte Datei, ohne Ticket und ohne «wartet auf»."""
+        self.assertEqual("Review von Nico", tx.grund_aus("Warten", "ms2#5 wartet auf Review von Nico"))
+        self.assertEqual("Pipeline", tx.grund_aus("Warten", "Warten auf Pipeline."))
+        self.assertEqual("ohne Angabe", tx.grund_aus("Warten", "ms2#5 warten"))
+        self.assertEqual("", tx.grund_aus("Arbeit", "ms2#5 Validierung, wartet nicht"))
 
 
 if __name__ == "__main__":

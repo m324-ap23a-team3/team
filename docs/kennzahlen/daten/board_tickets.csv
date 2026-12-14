@@ -1,0 +1,92 @@
+ticket,repo,nummer,titel,zustand,geschlossen,board_status,schaetzung_min,phase,labels,parent,parent_titel
+infra#2,infra,2,Konfiguration und Secrets,CLOSED,2026-12-07T07:41:05Z,Done,60,P4,deployment,team#10,E5 Continuous Deployment
+infra#3,infra,3,AWS-Zugang und Zielsystem einrichten,CLOSED,2026-12-07T08:19:11Z,Done,90,P4,deployment,team#10,E5 Continuous Deployment
+infra#4,infra,4,Deployment Variante 1: Docker Compose auf einer VM,CLOSED,2026-12-07T07:41:43Z,Done,90,P4,deployment,team#10,E5 Continuous Deployment
+infra#5,infra,5,Deployment Variante 2,CLOSED,2026-12-14T08:00:41Z,Done,90,P4,deployment,team#10,E5 Continuous Deployment
+infra#6,infra,6,Smoke Test nach Deployment,CLOSED,2026-12-14T07:59:47Z,Done,60,P4,deployment,team#10,E5 Continuous Deployment
+infra#7,infra,7,Rollout-Strategie umsetzen und testen,CLOSED,2026-12-14T08:22:53Z,Done,90,P4,deployment,team#10,E5 Continuous Deployment
+infra#8,infra,8,Rollback-Strategie und Test,CLOSED,2026-12-14T09:20:16Z,Done,60,P4,deployment,team#10,E5 Continuous Deployment
+infra#9,infra,9,Z3 Monitoring-Stack wählen und aufsetzen,OPEN,,Backlog,90,Z,deployment;optional,team#11,E6 Zusätze Z1–Z3 (optional)
+infra#10,infra,10,Z3 Dashboard und Logs,OPEN,,Backlog,90,Z,deployment;optional,team#11,E6 Zusätze Z1–Z3 (optional)
+infra#22,infra,22,temp-01: MS2 erreicht MS1 nicht (Ms1__BasisUrl fehlt),CLOSED,2026-12-07T09:23:55Z,Done,15,P4,bug;deployment,,
+infra#30,infra,30,Z3 Monitoring-Architektur festlegen und dokumentieren,OPEN,,Backlog,45,Z,docs;optional,infra#9,Z3 Monitoring-Stack wählen und aufsetzen
+infra#31,infra,31,Z3 Prometheus und Grafana auf aws-01 installieren,OPEN,,Backlog,90,Z,deployment;optional,infra#9,Z3 Monitoring-Stack wählen und aufsetzen
+infra#32,infra,32,Z3 Anwendungsmetriken /metrics in ms1 und ms2,OPEN,,Backlog,90,Z,ms1;ms2;optional,infra#9,Z3 Monitoring-Stack wählen und aufsetzen
+infra#33,infra,33,Z3 Logs zentral mit Loki sammeln,OPEN,,Backlog,90,Z,deployment;optional,infra#10,Z3 Dashboard und Logs
+infra#34,infra,34,Z3 Grafana-Dashboard für das Ticketsystem,OPEN,,Backlog,90,Z,deployment;optional,infra#10,Z3 Dashboard und Logs
+infra#35,infra,35,Z3 Alarme bei Ausfall und Fehlern,OPEN,,Backlog,60,Z,deployment;optional,infra#10,Z3 Dashboard und Logs
+infra#36,infra,36,Z3 Monitoring dokumentieren und vorführen,OPEN,,Backlog,60,Z,docs;optional,infra#10,Z3 Dashboard und Logs
+ms1#2,ms1,2,Datenmodell und Datenbank-Anbindung,CLOSED,2026-11-23T10:04:35Z,Done,90,P2,ms1,team#7,"E2 MS1 Mitarbeiter (US1, US2)"
+ms1#3,ms1,3,Testbare Architektur festlegen,CLOSED,2026-11-23T10:09:03Z,Done,45,P2,ms1,team#7,"E2 MS1 Mitarbeiter (US1, US2)"
+ms1#4,ms1,4,US1 Mitarbeiter erfassen (POST /api/mitarbeiter),CLOSED,2026-11-23T10:09:05Z,Done,90,P2,ms1,team#7,"E2 MS1 Mitarbeiter (US1, US2)"
+ms1#5,ms1,5,US1 Unit Tests und Testdoku,CLOSED,2026-11-23T10:09:06Z,Done,60,P2,ms1,team#7,"E2 MS1 Mitarbeiter (US1, US2)"
+ms1#6,ms1,6,US2 Alle Mitarbeiter auslesen (GET /api/mitarbeiter),CLOSED,2026-11-23T10:09:08Z,Done,60,P2,ms1,team#7,"E2 MS1 Mitarbeiter (US1, US2)"
+ms1#7,ms1,7,US2 Unit Tests und Testdoku,CLOSED,2026-11-23T10:09:09Z,Done,45,P2,ms1,team#7,"E2 MS1 Mitarbeiter (US1, US2)"
+ms1#8,ms1,8,API-Dokumentation (OpenAPI),CLOSED,2026-11-23T10:09:01Z,Done,30,P2,docs;ms1,team#7,"E2 MS1 Mitarbeiter (US1, US2)"
+ms1#9,ms1,9,CI Variante 1: ein Job (Ist-Zustand) dokumentieren,CLOSED,2026-11-30T08:45:54Z,Done,30,P3,pipeline,team#9,E4 Continuous Integration und Artefakte
+ms1#10,ms1,10,CI Variante 2: getrennte Jobs build → test → publish,CLOSED,2026-11-30T09:19:35Z,Done,90,P3,pipeline,team#9,E4 Continuous Integration und Artefakte
+ms2#2,ms2,2,Datenmodell und Datenbank-Anbindung,CLOSED,2026-11-23T10:11:46Z,Done,90,P2,ms2,team#8,E3 MS2 Tickets (US3)
+ms2#3,ms2,3,MS1-Client,CLOSED,2026-11-30T10:08:12Z,Done,90,P2,ms2,team#8,E3 MS2 Tickets (US3)
+ms2#4,ms2,4,US3 Ticket erfassen (POST /api/tickets),CLOSED,2026-11-30T07:38:22Z,Done,90,P2,ms2,team#8,E3 MS2 Tickets (US3)
+ms2#5,ms2,5,US3 Validierung Datum und Status,CLOSED,2026-12-07T08:56:24Z,Done,60,P2,ms2,team#8,E3 MS2 Tickets (US3)
+ms2#6,ms2,6,US3 Unit Tests und Testdoku,CLOSED,2026-12-07T09:06:08Z,Done,90,P2,ms2,team#8,E3 MS2 Tickets (US3)
+ms2#7,ms2,7,Gemeinsames lokales Setup MS1 + MS2,CLOSED,2026-12-07T08:24:21Z,Done,45,P2,ms2,team#8,E3 MS2 Tickets (US3)
+ms2#8,ms2,8,API-Dokumentation (OpenAPI),CLOSED,2026-12-07T09:22:30Z,Done,30,P2,docs;ms2,team#8,E3 MS2 Tickets (US3)
+ms2#9,ms2,9,Systemtest MS2 → MS1 in der Pipeline,CLOSED,2026-12-07T08:24:42Z,Done,90,P3,pipeline,team#9,E4 Continuous Integration und Artefakte
+ms2#14,ms2,14,Integrationstest MS2 → MS1,CLOSED,2026-11-30T10:08:48Z,Done,90,P3,ms2;pipeline,team#9,E4 Continuous Integration und Artefakte
+team#3,team,3,Setup an überarbeitetes P1 anpassen,CLOSED,2026-11-23T09:26:11Z,Done,15,P1,,team#5,E0 Einrichten abschliessen
+team#4,team,4,D3 Meetings und Arbeitsprozesse,CLOSED,2026-11-23T08:48:47Z,Done,15,P1,docs;documentation,team#6,E1 Dokumentation und Prozesse
+team#5,team,5,E0 Einrichten abschliessen,CLOSED,2026-12-07T07:41:56Z,Done,,P1,epic,,
+team#6,team,6,E1 Dokumentation und Prozesse,CLOSED,2026-12-14T07:59:58Z,Done,,P1,docs;epic,,
+team#7,team,7,"E2 MS1 Mitarbeiter (US1, US2)",CLOSED,2026-11-23T10:12:57Z,Done,,P2,epic;ms1,,
+team#8,team,8,E3 MS2 Tickets (US3),CLOSED,2026-12-14T08:00:06Z,Done,,P2,epic;ms2,,
+team#9,team,9,E4 Continuous Integration und Artefakte,CLOSED,2026-12-07T08:56:11Z,Done,,P3,epic;pipeline,,
+team#10,team,10,E5 Continuous Deployment,CLOSED,2026-12-14T09:31:38Z,Done,,P4,deployment;epic,,
+team#11,team,11,E6 Zusätze Z1–Z3 (optional),OPEN,,Backlog,,Z,epic;optional,,
+team#12,team,12,Board als GitHub Project einrichten,CLOSED,2026-11-16T12:42:17Z,Done,45,P1,,team#5,E0 Einrichten abschliessen
+team#13,team,13,Labels in allen Repos anlegen,CLOSED,2026-11-16T12:26:15Z,Done,20,P1,,team#5,E0 Einrichten abschliessen
+team#14,team,14,Zeitlogging-Tabelle anlegen,CLOSED,2026-11-23T08:49:00Z,Done,30,P1,,team#5,E0 Einrichten abschliessen
+team#15,team,15,"Daueraufträge Meetings, Einrichten und Theorie als Issues",CLOSED,2026-11-23T08:48:52Z,Done,10,P1,,team#5,E0 Einrichten abschliessen
+team#16,team,16,Theorie-Übersicht theorie/README.md,CLOSED,2026-11-23T10:16:21Z,Done,30,P1,theorie,team#5,E0 Einrichten abschliessen
+team#17,team,17,D2 Branching-Strategie definieren,CLOSED,2026-11-23T08:59:16Z,Done,90,P1,docs,team#6,E1 Dokumentation und Prozesse
+team#18,team,18,D2 Semantic Versioning definieren,CLOSED,2026-11-30T10:22:45Z,Done,60,P1,docs,team#6,E1 Dokumentation und Prozesse
+team#19,team,19,Themenblock Applikation/Technologie,CLOSED,2026-11-23T10:27:29Z,Done,60,P2,docs,team#6,E1 Dokumentation und Prozesse
+team#20,team,20,Klärung «Systemübersicht» mit der Lehrperson,CLOSED,2026-12-07T08:22:25Z,Done,15,P1,docs,team#6,E1 Dokumentation und Prozesse
+team#21,team,21,D2 nach P3 und P4 nachführen,CLOSED,2026-12-07T08:53:27Z,Done,45,P4,docs,team#6,E1 Dokumentation und Prozesse
+team#22,team,22,CI Variante 3: wiederverwendbarer Workflow für ms1 und ms2,CLOSED,2026-12-07T08:53:35Z,Done,90,P3,ms1;ms2;pipeline,team#9,E4 Continuous Integration und Artefakte
+team#23,team,23,NuGet-Caching in ms1 und ms2,CLOSED,2026-12-07T08:53:45Z,Done,30,P3,ms1;ms2;pipeline,team#9,E4 Continuous Integration und Artefakte
+team#24,team,24,Integrationstests mit echter DB in ms1 und ms2,CLOSED,2026-12-07T08:53:53Z,Done,90,P3,ms1;ms2;pipeline,team#9,E4 Continuous Integration und Artefakte
+team#25,team,25,Pipeline-Trigger an Branching-Strategie koppeln,CLOSED,2026-12-07T08:54:03Z,Done,45,P3,ms1;ms2;pipeline,team#9,E4 Continuous Integration und Artefakte
+team#26,team,26,Doku-Themenblock CI,CLOSED,2026-12-07T08:54:14Z,Done,60,P3,docs;pipeline,team#9,E4 Continuous Integration und Artefakte
+team#27,team,27,Artefakt-Typ und Versionierung festlegen,CLOSED,2026-12-07T08:54:23Z,Done,45,P3,docs;pipeline,team#9,E4 Continuous Integration und Artefakte
+team#28,team,28,Publish-Job mit Versionierung in ms1 und ms2,CLOSED,2026-12-07T08:54:32Z,Done,90,P3,ms1;ms2;pipeline,team#9,E4 Continuous Integration und Artefakte
+team#29,team,29,Rechte und Secrets für Artefakte dokumentieren,CLOSED,2026-12-07T08:54:41Z,Done,30,P3,docs;pipeline,team#9,E4 Continuous Integration und Artefakte
+team#30,team,30,Nachweis Artefakt und Bezug zu P4,CLOSED,2026-12-07T08:54:51Z,Done,30,P3,docs;pipeline,team#9,E4 Continuous Integration und Artefakte
+team#31,team,31,Entscheid: Repo für die Deployment-Konfiguration,CLOSED,2026-12-07T07:55:16Z,Done,30,P4,deployment;docs,team#10,E5 Continuous Deployment
+team#32,team,32,Umgebungen definieren,CLOSED,2026-12-07T08:22:14Z,Done,45,P4,deployment;docs,team#10,E5 Continuous Deployment
+team#33,team,33,Release erstellen (Continuous Delivery) in ms1 und ms2,CLOSED,2026-12-07T08:55:01Z,Done,60,P4,deployment;ms1;ms2,team#10,E5 Continuous Deployment
+team#34,team,34,Health Checks und Log-Nachweis,CLOSED,2026-12-07T09:28:21Z,Done,45,P4,deployment;ms1;ms2,team#10,E5 Continuous Deployment
+team#35,team,35,Skalierung und Ausfallsicherheit analysieren,CLOSED,2026-12-14T09:22:37Z,Done,45,P4,deployment;docs,team#10,E5 Continuous Deployment
+team#36,team,36,Doku-Themenblock CD inkl. offener Risiken,CLOSED,2026-12-14T09:22:36Z,Done,60,P4,deployment;docs,team#10,E5 Continuous Deployment
+team#37,team,37,Z1 Kennzahlen auswählen und erheben,OPEN,,Bereit,90,Z,optional,team#11,E6 Zusätze Z1–Z3 (optional)
+team#38,team,38,Z1 Geschäftsreport,OPEN,,Bereit,90,Z,docs;optional,team#11,E6 Zusätze Z1–Z3 (optional)
+team#39,team,39,Z2 Ticketsystem evaluieren,OPEN,,Backlog,90,Z,optional,team#11,E6 Zusätze Z1–Z3 (optional)
+team#40,team,40,Z2 Ticketsystem in den Prozess einbinden,OPEN,,Backlog,90,Z,optional,team#11,E6 Zusätze Z1–Z3 (optional)
+team#45,team,45,Unit Tests als eigene Teststufe mit Report in ms1 und ms2,CLOSED,2026-12-07T08:55:11Z,Done,45,P3,ms1;ms2;pipeline,team#9,E4 Continuous Integration und Artefakte
+team#46,team,46,Postman-Tests mit Newman in der Pipeline für ms1 und ms2,CLOSED,2026-12-07T08:55:21Z,Done,90,P3,ms1;ms2;pipeline,team#9,E4 Continuous Integration und Artefakte
+team#47,team,47,Linting als Pipeline-Stufe in ms1 und ms2,CLOSED,2026-12-07T08:55:30Z,Done,45,P3,ms1;ms2;pipeline,team#9,E4 Continuous Integration und Artefakte
+team#50,team,50,Gemergte Branches automatisch löschen,CLOSED,2026-12-07T09:20:31Z,Done,30,P3,pipeline;verbesserung,,
+team#54,team,54,Z1 Sammelskript für Kennzahlen aufsetzen,CLOSED,2026-12-14T09:48:45Z,Done,60,Z,optional,team#37,Z1 Kennzahlen auswählen und erheben
+team#55,team,55,Z1 DORA: Deployment Frequency und Lead Time for Changes,CLOSED,2026-12-14T10:22:56Z,Done,90,Z,optional;pipeline,team#37,Z1 Kennzahlen auswählen und erheben
+team#56,team,56,Z1 DORA: Change Failure Rate und Time to Restore,CLOSED,2026-12-14T10:02:41Z,Done,90,Z,optional;pipeline,team#37,Z1 Kennzahlen auswählen und erheben
+team#57,team,57,Z1 Zeitlogging aus tymeprint exportieren und einlesen,OPEN,,In Arbeit,60,Z,optional,team#37,Z1 Kennzahlen auswählen und erheben
+team#58,team,58,Z1 Zeitlogging: Schätzung vs. Ist und Zeitanteile,OPEN,,In Arbeit,90,Z,optional,team#37,Z1 Kennzahlen auswählen und erheben
+team#59,team,59,Z1 Report-Generator für docs/Kennzahlen.md,OPEN,,Bereit,90,Z,docs;optional,team#38,Z1 Geschäftsreport
+team#60,team,60,Z1 Geschäftsreport: Kennzahlen erklären und Massnahmen ableiten,OPEN,,Bereit,90,Z,docs;optional,team#38,Z1 Geschäftsreport
+team#61,team,61,Z2 Kriterienkatalog für das Ticketsystem,OPEN,,Backlog,45,Z,docs;optional,team#39,Z2 Ticketsystem evaluieren
+team#62,team,62,Z2 Ticketsysteme vergleichen und entscheiden,OPEN,,Backlog,90,Z,docs;optional,team#39,Z2 Ticketsystem evaluieren
+team#63,team,63,"Z2 Ticketsystem einrichten (Kundenkanal, 1st und 2nd Level)",OPEN,,Backlog,90,Z,optional,team#40,Z2 Ticketsystem in den Prozess einbinden
+team#64,team,64,Z2 Eskalation 1st → 2nd Level ohne Neuerfassung,OPEN,,Backlog,90,Z,optional,team#40,Z2 Ticketsystem in den Prozess einbinden
+team#65,team,65,Z2 Ticketnummer in Branch und Commits verknüpfen,OPEN,,Backlog,60,Z,docs;optional,team#40,Z2 Ticketsystem in den Prozess einbinden
+team#66,team,66,Z2 Durchlauf Kundenticket bis Fix in Produktion,OPEN,,Backlog,90,Z,deployment;optional,team#40,Z2 Ticketsystem in den Prozess einbinden
+team#67,team,67,Z2 Kennzahlen aus dem Ticketsystem für Z1,OPEN,,Backlog,60,Z,optional,team#40,Z2 Ticketsystem in den Prozess einbinden
